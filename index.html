@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMG and NCS simulator</title>
+<meta name="claude:search" content="An interactive electrodiagnostic training simulator. Tap a muscle on a front or back body figure to insert an EMG needle and see its nerve, root and plexus with a live motor unit trace and sound, or pick a nerve conduction study and stimulate sites to record waveforms, latencies, amplitudes and velocities. Includes adult normal value tables. Styled like an EMG machine with a black oscilloscope screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#eceef0);--mut:light-dark(#575b62,#9ca2aa);--card:light-dark(#f7f7f8,#1d1f22);--line:light-dark(#cfd1d5,#303338);--chip:light-dark(#dcdee1,#2a2c30);--acc:#ff4f00;--acc2:light-dark(#d23f00,#ff6a26);--skin:light-dark(#e2bea1,#866652);--skin2:light-dark(#c4957a,#5f4637);--mus:light-dark(#b5473d,#d0645a);--nerve:light-dark(#d29e00,#f2c94c);--steel:light-dark(#6c7178,#b9bec5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:17px;margin:22px 0 10px}
+.sub{margin:8px 0 0;color:var(--mut);max-width:62ch}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:9px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--chip);border-radius:12px;padding:4px;gap:4px}
+.seg button{font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{background:var(--card);border:1px solid var(--line);font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.on,.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.figbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 180px;max-width:280px}
+#body{width:100%;height:min(78vh,760px);display:block;margin-top:8px;touch-action:manipulation}
+.mu{fill:var(--mus);fill-opacity:.5;stroke:var(--mus);stroke-width:1.2;cursor:crosshair;transition:fill-opacity .12s}
+.mu:hover,.mu.hov{fill:var(--acc);fill-opacity:.75;stroke:var(--acc)}
+.mu.sel{fill:var(--acc);fill-opacity:.95;stroke:var(--ink);stroke-width:1.6}
+.det{fill:none;stroke:var(--skin2);stroke-width:1.4;stroke-linecap:round}
+.lab{font:600 13px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.vlab{font:500 13px Geist,system-ui,sans-serif;fill:var(--mut)}
+.ndl line{stroke:var(--steel);stroke-width:1.6;stroke-linecap:round}
+.ndl rect{fill:var(--steel)}
+.ndl path{fill:none;stroke:var(--steel);stroke-width:2}
+#np rect{fill:var(--acc)}
+.nv{fill:none;stroke:var(--nerve);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.st{cursor:pointer}
+.st circle.d{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.st circle.h{fill:transparent}
+.st text{font:700 11px Geist,system-ui,sans-serif;fill:#fff;pointer-events:none}
+.st:hover circle.d{fill:var(--acc2)}
+.st.fl circle.d{animation:fl .5s}
+@keyframes fl{0%{r:15}100%{r:9}}
+.rec{fill:var(--ink)}
+.ring{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.hint{color:var(--mut);margin:6px 0 0;font-size:14px;text-align:center}
+.scope{background:#0b0c0e;border-radius:16px;padding:10px 12px 12px;box-shadow:inset 0 0 0 6px light-dark(#c9ccd1,#2b2e33)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;color:#c9cdd2;font-size:13px;padding:4px 6px 8px;font-variant-numeric:tabular-nums}
+.sh b{color:#fff;font-weight:600}
+#cv{display:block;width:100%;height:clamp(220px,32vw,330px)}
+.ctl{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .lbl{font-size:14px;color:var(--mut);width:70px}
+.info{margin-top:22px}
+.k{margin:0 0 4px;color:var(--mut);font-size:14px}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;margin:16px 0 0}
+.facts div{border-top:2px solid var(--ink);padding-top:6px}
+.facts dt{font-size:13px;color:var(--mut)}
+.facts dd{margin:0;font-weight:600}
+.roots{display:flex;gap:4px;margin-top:4px}
+.rt{flex:1;text-align:center;padding:5px 0;border-radius:6px;background:var(--chip);color:var(--mut);font-weight:600;font-size:13px}
+.rt.c{background:var(--ink);color:var(--bg)}
+.rt.p{background:var(--acc);color:#fff}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:minmax(0,1fr)}}
+.fg{background:var(--card);border-radius:12px;padding:12px}
+.fg .t{font-size:13px;color:var(--mut)}
+.fg .v{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.fg .v small{font-size:14px;font-weight:500}
+.fg .n{font-size:13px;color:var(--mut)}
+.pearl{margin:18px 0 0;padding:14px 16px;background:var(--card);border-radius:12px;border-inline-start:4px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;background:var(--chip);border-radius:18px}
+.chips button:hover{background:var(--ink);color:var(--bg)}
+.small{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.bad{color:var(--acc2);font-weight:700}
+.norm{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.norm span{background:var(--chip);border-radius:8px;padding:4px 10px;font-size:14px}
+.ok{color:var(--mut);font-size:14px;margin-top:8px}
+.ref{background:var(--card)}
+.ref h2{margin-bottom:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:20px}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:22px;background:var(--line);border-radius:12px;overflow:hidden}
+.big div{background:var(--card);padding:14px}
+.big b{display:block;font-size:24px;line-height:1.15;color:var(--acc2)}
+.big span{font-size:14px;color:var(--mut)}
+footer{padding:18px max(4vw,16px) 28px;color:var(--mut);font-size:14px}
+footer p{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.st.fl circle.d{animation:none}.mu{transition:none}}
+@media(max-width:600px){table{font-size:13px}th,td{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap hd">
+    <div>
+      <h1>EMG &amp; nerve conduction simulator</h1>
+      <p class="sub">Insert the needle into any muscle, or stimulate a nerve, on a simulated healthy adult.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="t-emg" aria-pressed="true">Needle EMG</button>
+      <button id="t-ncs" aria-pressed="false">Nerve conduction</button>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section aria-label="Body figure">
+      <div class="figbar">
+        <div class="seg" role="group" aria-label="View">
+          <button id="v-f" aria-pressed="true">Front</button>
+          <button id="v-b" aria-pressed="false">Back</button>
+        </div>
+        <input id="q" list="ml" placeholder="Find a muscle" autocomplete="off" aria-label="Find a muscle">
+        <datalist id="ml"></datalist>
+      </div>
+      <svg id="body" viewBox="0 0 400 800" role="img" aria-label="Body figure with muscles"></svg>
+      <p class="hint" id="hint">Tap a muscle to insert the needle.</p>
+    </section>
+    <section aria-label="Instrument">
+      <div class="scope">
+        <div class="sh"><span id="sl"></span><span id="sr"></span></div>
+        <canvas id="cv"></canvas>
+      </div>
+      <div class="ctl" id="ctl"></div>
+      <div class="info" id="info"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band ref" id="normals">
+  <div class="wrap">
+    <h2>Adult normal values</h2>
+    <p class="small">Commonly cited adult reference values (Preston &amp; Shapiro, Electromyography and Neuromuscular Disorders). Values vary with age, height and limb temperature (keep upper limbs at 32 °C or warmer, lower limbs at 30 °C or warmer), and each laboratory should use its own normals.</p>
+    <div class="cols">
+      <div>
+        <h3>Motor conduction</h3>
+        <div class="scroll"><table class="stack" id="tm"><thead><tr><th>Nerve</th><th>Recording</th><th>Distal latency</th><th>Amplitude</th><th>Velocity</th><th>F-wave</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <h3>Sensory conduction (antidromic)</h3>
+        <div class="scroll"><table class="stack" id="ts"><thead><tr><th>Nerve</th><th>Recording</th><th>Distance</th><th>Peak latency</th><th>Amplitude</th><th>Velocity</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <h3>Needle EMG in a normal muscle</h3>
+    <div class="big">
+      <div><b>&lt; 300 ms</b><span>Insertional activity after each needle movement</span></div>
+      <div><b>Silent</b><span>At rest, apart from end-plate noise near the motor point</span></div>
+      <div><b>0.2–2 mV</b><span>MUAP amplitude; up to about 4 mV in distal hand and foot muscles</span></div>
+      <div><b>5–15 ms</b><span>MUAP duration, longer in proximal muscles and with age</span></div>
+      <div><b>≤ 4 phases</b><span>Polyphasic units under about 10–15% (higher in deltoid and tibialis anterior)</span></div>
+      <div><b>Ratio &lt; 5</b><span>Recruitment: second unit joins by about 10 Hz; full interference at maximal effort</span></div>
+    </div>
+  </div>
+</section>
+<footer><p>For education only. Every patient value on this page is simulated and normal; waveforms are schematic.</p></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PI=Math.PI;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const f1=x=>x.toFixed(1);
+
+/* ---------- geometry (image-left limb; mirrored for the other side) ---------- */
+const J={S:[140,150],E:[108,300],W:[84,430],H:[76,505],P:[172,412],K:[166,592],A:[168,745]};
+const SEG={ua:'SE',fa:'EW',hd:'WH',th:'PK',lg:'KA'};
+const at=(s,t,dx=0)=>{const a=J[SEG[s][0]],b=J[SEG[s][1]];return[a[0]+(b[0]-a[0])*t+dx,a[1]+(b[1]-a[1])*t]};
+const ang=s=>{const a=J[SEG[s][0]],b=J[SEG[s][1]];return -Math.atan2(b[0]-a[0],b[1]-a[1])*180/PI};
+const hp=(()=>{const[wx,wy]=J.W,[hx,hy]=J.H,l=Math.hypot(hx-wx,hy-wy),u=[(hx-wx)/l,(hy-wy)/l],v=[-u[1],u[0]];return(a,b)=>[wx+u[0]*a+v[0]*b,wy+u[1]*a+v[1]*b]})();
+const HAND={palm:hp(24,0),f:[[hp(40,7),hp(68,9)],[hp(42,2),hp(72,2.5)],[hp(41,-3),hp(69,-4)],[hp(38,-8),hp(60,-11)]],th:[hp(16,11),hp(36,21)]};
+
+/* ---------- muscles ---------- */
+const UR=['C3','C4','C5','C6','C7','C8','T1'],LR=['L1','L2','L3','L4','L5','S1','S2'];
+const M=[];
+const m=(id,n,nv,rt,pr,px,sh,pe,amp,dur)=>M.push({id,n,nv,rt:rt.split(' '),pr:pr?pr.split(' '):[],px,sh,pe,amp,dur});
+m('trap','Trapezius (upper)','Spinal accessory (cranial nerve XI)','C3 C4','','Cranial nerve XI, not the brachial plexus',{b:[172,138,22,9,18]},'Not supplied by the brachial plexus. Abnormal with spinal accessory injury, classically after surgery or node biopsy in the posterior triangle of the neck.',.7,10);
+m('rhom','Rhomboid major','Dorsal scapular','C4 C5','C5','Arises from the C5 root, before the plexus',{b:[184,194,7,22,8]},'Its nerve leaves the root before the plexus forms: abnormal in C5 radiculopathy, spared in upper trunk plexopathy.',.7,11);
+m('supra','Supraspinatus','Suprascapular','C5 C6','C5','Upper trunk',{b:[160,154,15,6,8]},'A lesion at the suprascapular notch affects supraspinatus and infraspinatus; one at the spinoglenoid notch affects infraspinatus alone.',.8,11);
+m('infra','Infraspinatus','Suprascapular','C5 C6','C5','Upper trunk',{b:[160,186,16,15,0]},'Isolated infraspinatus denervation points to the spinoglenoid notch, often from a ganglion cyst or in overhead athletes.',.8,11);
+m('delt','Deltoid (middle)','Axillary','C5 C6','C5','Upper trunk, posterior cord',{f:[134,172,13,25,10],b:[134,172,13,25,10]},'Axillary neuropathy follows shoulder dislocation or humeral neck fracture. A core C5 muscle; polyphasic units are normally more common here.',.8,11);
+m('serr','Serratus anterior','Long thoracic','C5 C6 C7','C6','Arises from the C5 to C7 roots, before the plexus',{f:[150,232,7,22,6]},'Weakness gives medial scapular winging. Arises from the roots, so it can be abnormal in radiculopathy but is spared in trunk-level plexopathy.',.7,11);
+m('bic','Biceps brachii','Musculocutaneous','C5 C6','C5 C6','Upper trunk, lateral cord',{f:['ua',.5,2,11,40]},'With deltoid and brachioradialis, the core screen for C5 and C6 radiculopathy; also tests the lateral cord.',.7,10);
+m('tri','Triceps (lateral head)','Radial','C6 C7 C8','C7','All three trunks, posterior cord',{b:['ua',.55,0,11,40]},'The best single muscle for C7 radiculopathy. Usually spared in radial neuropathy at the spiral groove because its branches leave above it.',.9,11);
+m('brad','Brachioradialis','Radial','C5 C6','C6','Upper trunk, posterior cord',{f:['fa',.22,-10,7,28]},'A radial C5/C6 muscle: abnormal with radial neuropathy at the spiral groove, spared in posterior interosseous neuropathy.',.8,10);
+m('pt','Pronator teres','Median','C6 C7','C6 C7','Upper and middle trunks, lateral cord',{f:['fa',.18,8,6,18]},'Key C6/C7 median muscle; abnormal in C6 or C7 radiculopathy but normal in carpal tunnel syndrome.',.8,10);
+m('fcr','Flexor carpi radialis','Median','C6 C7','C7','Upper and middle trunks, lateral cord',{f:['fa',.45,1,6,30]},'With pronator teres, separates C6/C7 radiculopathy from a median neuropathy at the wrist.',.8,10);
+m('fpl','Flexor pollicis longus','Anterior interosseous (median)','C7 C8','C8','Lateral and medial cords',{f:['fa',.64,-5,5,22]},'With pronator quadratus, defines anterior interosseous neuropathy: weak pinch and no sensory loss.',.9,10);
+m('pq','Pronator quadratus','Anterior interosseous (median)','C7 C8','C8','Lateral and medial cords',{f:['fa',.9,0,8,6]},'The most distal anterior interosseous muscle; usually sampled with the needle passed from the dorsal forearm through the interosseous membrane.',.9,9);
+m('fcu','Flexor carpi ulnaris','Ulnar','C7 C8','C8','Lower trunk, medial cord',{f:['fa',.5,10,6,32]},'Often spared in ulnar neuropathy at the elbow because its fascicles are spared; when abnormal it localizes the lesion to the elbow or above.',.9,10);
+m('edc','Extensor digitorum','Posterior interosseous (radial)','C7 C8','C7','Middle and lower trunks, posterior cord',{b:['fa',.4,-2,6,30]},'Abnormal in posterior interosseous neuropathy and in radial neuropathy at the spiral groove.',.8,10);
+m('eip','Extensor indicis','Posterior interosseous (radial)','C7 C8','C8','Middle and lower trunks, posterior cord',{b:['fa',.8,3,4,12]},'The most distal radial muscle and the recording site for radial motor studies.',.9,9);
+m('apb','Abductor pollicis brevis','Median (recurrent thenar branch)','C8 T1','T1','Lower trunk, medial cord',{f:['hd',.28,-8,6,9]},'The key muscle in carpal tunnel syndrome. Also a T1 muscle, denervated early in neurogenic thoracic outlet syndrome.',1.6,10);
+m('adm','Abductor digiti minimi','Ulnar','C8 T1','C8','Lower trunk, medial cord',{f:['hd',.32,8,5,10]},'Recording site for ulnar motor studies. Compared with first dorsal interosseous, it helps localize lesions of the deep branch in the hand, which can spare it.',1.8,10);
+m('fdi','First dorsal interosseous','Ulnar (deep branch)','C8 T1','C8','Lower trunk, medial cord',{b:['hd',.22,-9,5,8]},'The most sensitive muscle for ulnar neuropathy at the elbow or wrist; an alternative recording site for ulnar motor studies.',2,10);
+m('cpara','Cervical paraspinals','Posterior primary rami','C4 C5 C6 C7 C8','','Posterior rami, before the plexus',{b:[193,112,4,13,0]},'The posterior rami leave just beyond the root, so denervation here localizes to the root or anterior horn rather than the plexus. They can be normal in some radiculopathies.',.5,8);
+m('ilio','Iliopsoas','Femoral (iliacus) and lumbar plexus (psoas)','L2 L3','L2 L3','Lumbar plexus',{f:[180,420,8,16,-20]},'Abnormal with femoral neuropathy above the inguinal ligament, lumbar plexopathy, or L2/L3 radiculopathy.',.9,12);
+m('add','Adductor longus','Obturator','L2 L3 L4','L3','Lumbar plexus, anterior division',{f:['th',.2,20,8,28]},'Separates femoral neuropathy (adductors normal) from L3/L4 radiculopathy or lumbar plexopathy (adductors abnormal).',.9,12);
+m('rf','Rectus femoris','Femoral','L2 L3 L4','L3 L4','Lumbar plexus, posterior division',{f:['th',.42,0,11,44]},'Quadriceps head crossing the hip; abnormal in femoral neuropathy and L3/L4 radiculopathy.',1,12);
+m('vl','Vastus lateralis','Femoral','L2 L3 L4','L3 L4','Lumbar plexus, posterior division',{f:['th',.55,-16,9,40]},'An easy, well-tolerated quadriceps head for L3/L4 and femoral nerve lesions.',1,12);
+m('vm','Vastus medialis','Femoral','L2 L3 L4','L4','Lumbar plexus, posterior division',{f:['th',.84,14,10,18]},'Distal quadriceps with a strong L4 contribution, useful in L4 radiculopathy.',1,12);
+m('tfl','Tensor fasciae latae','Superior gluteal','L4 L5 S1','L5','Lumbosacral plexus',{f:['th',.07,-24,7,16]},'A superior gluteal L5 muscle reached from the front: abnormal in L5 radiculopathy, normal in peroneal neuropathy.',.9,12);
+m('ta','Tibialis anterior','Deep peroneal (fibular)','L4 L5','L4 L5','Lumbosacral plexus, sciatic nerve',{f:['lg',.35,-6,7,40]},'The first muscle to sample in foot drop: abnormal in peroneal and sciatic neuropathy and in L5 (and L4) radiculopathy.',1.2,12);
+m('pl','Peroneus longus','Superficial peroneal (fibular)','L5 S1','L5','Lumbosacral plexus, sciatic nerve',{f:['lg',.3,-16,6,30]},'With tibialis anterior, separates a common peroneal lesion (both abnormal) from a deep peroneal one (peroneus longus normal).',1.1,11);
+m('ehl','Extensor hallucis longus','Deep peroneal (fibular)','L5 S1','L5','Lumbosacral plexus, sciatic nerve',{f:['lg',.72,-3,5,18]},'One of the most sensitive muscles for L5 radiculopathy.',1.1,11);
+m('edb','Extensor digitorum brevis','Deep peroneal (fibular)','L5 S1','S1','Lumbosacral plexus, sciatic nerve',{f:[161,768,8,5,0]},'Recording site for peroneal motor studies. Mild changes are common in healthy feet, so interpret it with care.',1.8,10);
+m('ah','Abductor hallucis','Medial plantar (tibial)','S1 S2','S1','Lumbosacral plexus, sciatic nerve',{f:[178,770,5,10,-8]},'Recording site for tibial motor studies; abnormal in tarsal tunnel syndrome.',2,10);
+m('gmed','Gluteus medius','Superior gluteal','L4 L5 S1','L5','Lumbosacral plexus',{b:[160,402,16,13,-15]},'A proximal L5 muscle: abnormal in L5 radiculopathy, normal in peroneal and sciatic neuropathy.',1,12);
+m('gmax','Gluteus maximus','Inferior gluteal','L5 S1 S2','S1','Lumbosacral plexus',{b:[180,440,20,22,0]},'A proximal S1 muscle that is spared in sciatic neuropathy.',1,13);
+m('bfl','Biceps femoris (long head)','Sciatic (tibial division)','L5 S1 S2','S1','Lumbosacral plexus, sciatic nerve',{b:['th',.42,-11,9,36]},'Hamstring from the tibial division; abnormal in sciatic neuropathy and S1 radiculopathy.',1,12);
+m('bfs','Biceps femoris (short head)','Sciatic (peroneal division)','L5 S1 S2','L5 S1','Lumbosacral plexus, sciatic nerve',{b:['th',.8,-15,7,18]},'The only thigh muscle from the peroneal division: abnormal in sciatic lesions, normal in peroneal neuropathy at the fibular head.',1,12);
+m('st','Semitendinosus','Sciatic (tibial division)','L5 S1 S2','L5','Lumbosacral plexus, sciatic nerve',{b:['th',.48,11,9,38]},'A medial hamstring with a notable L5 contribution.',1,12);
+m('mg','Medial gastrocnemius','Tibial','S1 S2','S1','Lumbosacral plexus, sciatic nerve',{b:['lg',.24,8,10,30]},'The classic S1 muscle, easy to sample in the medial calf.',1.2,11);
+m('sol','Soleus','Tibial','S1 S2','S1','Lumbosacral plexus, sciatic nerve',{b:['lg',.55,-2,12,24]},'An S1 muscle and the recording site for the H-reflex.',1.1,11);
+m('tp','Tibialis posterior','Tibial','L5 S1','L5','Lumbosacral plexus, sciatic nerve',{b:['lg',.8,8,5,16]},'An L5 muscle on the tibial nerve: abnormal in L5 radiculopathy, normal in peroneal neuropathy. Key in working up foot drop.',1.1,11);
+m('lpara','Lumbosacral paraspinals','Posterior primary rami','L1 L2 L3 L4 L5 S1','','Posterior rami, before the plexus',{b:[190,360,6,28,0]},'Denervation localizes to the root or anterior horn. Overlapping segmental supply means they localize the level only roughly.',.6,9);
+const MI=Object.fromEntries(M.map(x=>[x.id,x]));
+
+/* ---------- nerve conduction studies ---------- */
+const STUD=[
+ {id:'medm',n:'Median motor',k:'m',v:'f',rec:'Abductor pollicis brevis',rs:'APB',path:()=>[at('ua',.15,22),at('ua',.6,12),at('ua',1,7),at('fa',.5,3),at('fa',1,3),at('hd',.25,-9)],rp:()=>at('hd',.25,-9),
+  sites:[{n:'Wrist',p:()=>at('fa',.82,3),d:70},{n:'Elbow',p:()=>at('ua',.95,8),d:230}],nm:{dl:4.4,amp:4,cv:49,f:31},sim:{dl:3.4,amp:9,cv:57},sw:2,
+  pe:'A prolonged distal latency with normal forearm velocity is the classic pattern of carpal tunnel syndrome.'},
+ {id:'ulnm',n:'Ulnar motor',k:'m',v:'f',rec:'Abductor digiti minimi',rs:'ADM',path:()=>[at('ua',.15,24),at('ua',.7,16),at('ua',1,18),at('fa',.5,12),at('fa',1,10),at('hd',.32,9)],rp:()=>at('hd',.32,9),
+  sites:[{n:'Wrist',p:()=>at('fa',.82,11),d:70},{n:'Below elbow',p:()=>at('fa',.12,15),d:200},{n:'Above elbow',p:()=>at('ua',.8,17),d:100,slow:3}],nm:{dl:3.3,amp:6,cv:49,f:32},sim:{dl:2.8,amp:10,cv:60},sw:2,
+  pe:'Compare the across-elbow segment with the forearm: focal slowing (more than about 10 m/s) or a drop in amplitude across the elbow localizes ulnar neuropathy there.'},
+ {id:'radm',n:'Radial motor',k:'m',v:'b',rec:'Extensor indicis',rs:'EIP',path:()=>[at('ua',.1,10),at('ua',.5,-6),at('ua',1,-12),at('fa',.5,-4),at('fa',.8,3)],rp:()=>at('fa',.82,3),
+  sites:[{n:'Forearm',p:()=>at('fa',.6,-2),d:60},{n:'Elbow',p:()=>at('ua',.95,-12),d:140},{n:'Spiral groove',p:()=>at('ua',.5,-7),d:100}],nm:{dl:2.9,amp:2,cv:49},sim:{dl:2.2,amp:5,cv:62},sw:2,
+  pe:'A drop in amplitude between the elbow and the spiral groove indicates conduction block at the groove, as in Saturday night palsy.'},
+ {id:'perm',n:'Peroneal motor',k:'m',v:'f',lo:1,rec:'Extensor digitorum brevis',rs:'EDB',path:()=>[at('th',.85,-14),at('th',1,-20),at('lg',.1,-20),at('lg',.6,-6),at('lg',1,-1),[161,768]],rp:()=>[161,768],
+  sites:[{n:'Ankle',p:()=>at('lg',.88,-2),d:90},{n:'Below fibular head',p:()=>at('lg',.12,-19),d:300},{n:'Lateral popliteal fossa',p:()=>at('th',.9,-16),d:100,slow:2}],nm:{dl:6.5,amp:2,cv:44,f:56},sim:{dl:4.5,amp:6,cv:48},sw:5,
+  pe:'Conduction block or focal slowing between below the fibular head and the popliteal fossa localizes peroneal neuropathy at the fibular head.'},
+ {id:'tibm',n:'Tibial motor',k:'m',v:'b',lo:1,rec:'Abductor hallucis',rs:'AH',path:()=>[at('th',.75,2),at('th',1,0),at('lg',.5,4),at('lg',.95,12),[180,766]],rp:()=>[180,766],
+  sites:[{n:'Ankle',p:()=>at('lg',.9,13),d:90},{n:'Popliteal fossa',p:()=>at('th',.98,0),d:400}],nm:{dl:5.8,amp:4,cv:41,f:56},sim:{dl:4.2,amp:12,cv:47},sw:5,
+  pe:'Useful in polyneuropathy and tarsal tunnel syndrome. The popliteal amplitude is normally somewhat lower than the ankle amplitude.'},
+ {id:'meds',n:'Median sensory',k:'s',v:'f',rec:'Digit 2',rs:'D2',path:()=>[at('fa',.6,3),at('fa',1,3),HAND.palm,HAND.f[0][1]],rp:null,ring:0,
+  sites:[{n:'Wrist',p:()=>at('fa',.72,3),d:130}],nm:{pl:3.5,amp:20,cv:50},sim:{amp:40,cv:58},sw:1,
+  pe:'Sensory responses fall early in axonal neuropathy but are spared in radiculopathy, because the lesion is proximal to the dorsal root ganglion.'},
+ {id:'ulns',n:'Ulnar sensory',k:'s',v:'f',rec:'Digit 5',rs:'D5',path:()=>[at('fa',.6,10),at('fa',1,10),hp(30,-8),HAND.f[3][1]],rp:null,ring:3,
+  sites:[{n:'Wrist',p:()=>at('fa',.76,11),d:110}],nm:{pl:3.1,amp:17,cv:50},sim:{amp:32,cv:58},sw:1,
+  pe:'An abnormal ulnar response with a normal median response points to an ulnar lesion or lower trunk plexopathy rather than C8 radiculopathy.'},
+ {id:'rads',n:'Radial sensory',k:'s',v:'b',rec:'Snuffbox',rs:'Snuffbox',path:()=>[at('fa',.45,-9),at('fa',1,-9)],rp:()=>at('fa',1,-9),
+  sites:[{n:'Forearm',p:()=>at('fa',.65,-10),d:100}],nm:{pl:2.9,amp:15,cv:50},sim:{amp:35,cv:60},sw:1,
+  pe:'Abnormal in radial neuropathy at the spiral groove and in superficial radial neuropathy; normal in posterior interosseous neuropathy.'},
+ {id:'sur',n:'Sural',k:'s',v:'b',lo:1,rec:'Lateral malleolus',rs:'Ankle',path:()=>[at('lg',.35,0),at('lg',.7,-6),at('lg',1,-13),[154,754]],rp:()=>[154,754],
+  sites:[{n:'Calf',p:()=>at('lg',.6,-4),d:140}],nm:{pl:4.4,amp:6,cv:40},sim:{amp:18,cv:50},sw:2,
+  pe:'Usually the first response to fall in length-dependent polyneuropathy; normal in S1 radiculopathy.'},
+ {id:'spr',n:'Superficial peroneal',k:'s',v:'f',lo:1,rec:'Lateral ankle',rs:'Ankle',path:()=>[at('lg',.55,-16),at('lg',.97,-8)],rp:()=>at('lg',.97,-8),
+  sites:[{n:'Lateral leg',p:()=>at('lg',.72,-14),d:140}],nm:{pl:4.4,amp:6,cv:40},sim:{amp:14,cv:50},sw:2,
+  pe:'Separates L5 radiculopathy (normal) from peroneal neuropathy or lumbosacral plexopathy (often abnormal).'}
+];
+const SI=Object.fromEntries(STUD.map(x=>[x.id,x]));
+const REFX={m:[['Peroneal','Tibialis anterior','≤ 6.7 ms','≥ 3.0 mV','≥ 44 m/s','—']],s:[['Lateral antebrachial cutaneous','Lateral forearm','12 cm','≤ 3.0 ms','≥ 10 µV','≥ 55 m/s'],['Medial antebrachial cutaneous','Medial forearm','12 cm','≤ 3.2 ms','≥ 5 µV','≥ 50 m/s']]};
+
+/* ---------- waveform shapes ---------- */
+const a2=(t,tau)=>t<=0?0:(t/tau)**2*Math.exp(2*(1-t/tau));
+const shape=(k,t,tau)=>k==='m'?a2(t,tau)-.5*a2(t-tau*1.5,tau*1.6):a2(t,tau)-.7*a2(t-tau*1.5,tau*1.1);
+function runStudy(s){
+  const r=[];
+  if(s.k==='m'){
+    let lat=s.sim.dl+rnd(-.25,.25),amp=s.sim.amp*rnd(.88,1.12),tau=s.lo?2.8:2.2,cvb=s.sim.cv+rnd(-2.5,2.5);
+    s.sites.forEach((x,i)=>{let cv=null;if(i){cv=cvb+rnd(-2,2)-(x.slow||0);lat+=x.d/cv;amp*=rnd(.9,.97);tau*=1.06}r.push({lat,amp,tau})});
+  }else{
+    const cv=s.sim.cv+rnd(-3,3);r.push({lat:s.sites[0].d/cv,amp:s.sim.amp*rnd(.85,1.15),tau:s.lo?.8:.7});
+  }
+  r.forEach(o=>{let best=0,bt=0;for(let t=0;t<30;t+=.005){const y=shape(s.k,t,o.tau);if(y>best){best=y;bt=t}}o.norm=best;o.pk=o.lat+bt});
+  return r;
+}
+
+/* ---------- EMG signal ---------- */
+const SR=16000;
+const SENS={rest:50,ins:100,mild:500,mod:1000,max:2000};
+const ACT=[['rest','Rest'],['mild','Minimal'],['mod','Moderate'],['max','Maximal']];
+const gn=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+function addMuap(b,i0,amp,dur){const s=dur/14/1000*SR,w=dur/5/1000*SR,n=Math.ceil(w*3),k=amp/1.446;for(let j=-n;j<=n;j++){const i=i0+j;if(i<0||i>=b.length)continue;const x=j/s,x2=x*x,y=(j-w*.6)/w;b[i]+=k*((1-x2)*Math.exp(-x2/2)*(1+.12*x)-.06*Math.exp(-y*y/2)+.04*Math.exp(-(((j+w*.8)/w)**2)*2))}}
+function synth(st,mu){
+  const len=Math.floor(SR*(st==='ins'?1.2:2)),b=new Float32Array(len);
+  for(let i=0;i<len;i++)b[i]=gn()*.004;
+  if(st==='ins'){let t=.01;while(t<.24){addMuap(b,Math.floor(t*SR),rnd(.05,.35)*(Math.random()<.5?1:-1),rnd(.6,2));t+=rnd(.002,.012)}}
+  const nu={rest:0,ins:0,mild:2,mod:6,max:24}[st];
+  for(let u=0;u<nu;u++){
+    const amp=u===0?mu.amp:mu.amp*rnd(.5,1.3)*(1+u/nu*.5),dur=u===0?mu.dur:mu.dur*rnd(.85,1.15);
+    const rate=st==='mild'?(u?7:9):st==='mod'?rnd(10,16):rnd(18,30);
+    let t=rnd(0,1/rate);while(t<len/SR){addMuap(b,Math.floor(t*SR),amp,dur);t+=rnd(.92,1.08)/rate}
+  }
+  return b;
+}
+
+/* ---------- state ---------- */
+const S={mode:'emg',view:'f',mid:'ta',side:'a',sid:'medm'};
+const emg={st:'mild',buf:null,t0:0,cache:{}};
+const ncs={res:{},tr:{}};
+STUD.forEach(s=>{ncs.res[s.id]=runStudy(s);ncs.tr[s.id]=new Set()});
+let dirty=true,hov=null;
+
+/* ---------- body svg ---------- */
+const svg=$('#body');
+const ell=(p,rx,ry,r=0,cls='',ex='')=>`<ellipse ${cls?`class="${cls}"`:''} ${ex} cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${p[0]} ${p[1]})"/>`;
+function limb(a,b,wa,wb){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;
+  return `<path d="M${a[0]+nx*wa/2} ${a[1]+ny*wa/2}L${b[0]+nx*wb/2} ${b[1]+ny*wb/2}L${b[0]-nx*wb/2} ${b[1]-ny*wb/2}L${a[0]-nx*wa/2} ${a[1]-ny*wa/2}Z"/><circle cx="${a[0]}" cy="${a[1]}" r="${wa/2}"/><circle cx="${b[0]}" cy="${b[1]}" r="${wb/2}"/>`}
+const ln=(a,b,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--skin)" stroke-width="${w}" stroke-linecap="round"/>`;
+function side(v){
+  let s=limb(J.S,J.E,38,29)+limb(J.E,J.W,29,22)+ell(at('fa',.28),17,46,ang('fa'))+limb(J.P,J.K,64,42)+limb(J.K,J.A,42,24)+ell(at('lg',.3,v==='b'?1:-2),23,62,ang('lg'));
+  s+=ell(HAND.palm,14,18,ang('hd'))+HAND.f.map(f=>ln(f[0],f[1],7)).join('')+ln(HAND.th[0],HAND.th[1],8);
+  s+=v==='f'?ell([167,770],15,25,-4):ell([168,758],12,16,0);
+  let d=v==='f'?`<ellipse class="det" cx="166" cy="592" rx="9" ry="11"/>`:`<path class="det" d="M152 148L188 150L176 214Z"/><path class="det" d="M150 600q16 8 32 0"/>`;
+  return `<g fill="var(--skin)">${s}</g>${d}`;
+}
+function shapeOf(sh){if(typeof sh[0]==='string'){const p=at(sh[0],sh[1],sh[2]);return{x:p[0],y:p[1],rx:sh[3],ry:sh[4],r:ang(sh[0])}}return{x:sh[0],y:sh[1],rx:sh[2],ry:sh[3],r:sh[4]}}
+const MIR='matrix(-1 0 0 1 400 0)';
+const sideName=(v,s)=>(v==='f')===(s==='a')?'Right':'Left';
+const needle=id=>`<g id="${id}" class="ndl" pointer-events="none" style="display:none"><path d="M30 -64q24 -30 70 -24"/><line x1="0" y1="0" x2="25" y2="-50"/><rect x="21" y="-68" width="10" height="20" rx="2" transform="rotate(26.6 26 -58)"/></g>`;
+function drawBody(){
+  const v=S.view;
+  const torso=`<rect x="186" y="88" width="28" height="44"/><path d="M186 114L214 114L218 128Q258 130 266 158L262 250Q250 320 256 385L264 432Q200 446 136 432L144 385Q150 320 138 250L134 158Q142 130 182 128Z"/><ellipse cx="200" cy="60" rx="30" ry="38"/><ellipse cx="170" cy="64" rx="5" ry="9"/><ellipse cx="230" cy="64" rx="5" ry="9"/>`;
+  const det=v==='f'?`<path class="det" d="M186 132Q166 130 148 142M214 132Q234 130 252 142M152 200Q176 216 198 206M248 200Q224 216 202 206M152 396Q174 420 196 440M248 396Q226 420 204 440"/><circle cx="200" cy="330" r="2.5" fill="var(--skin2)"/>`
+    :`<path class="det" d="M200 122V404" stroke-dasharray="3 6"/><path class="det" d="M248 148L212 150L224 214Z"/><path class="det" d="M200 412V452"/><path class="det" d="M172 36q28 -14 56 0"/>`;
+  let mus='';
+  if(S.mode==='emg'){
+    const one=s=>M.filter(x=>x.sh[v]).map(x=>{const g=shapeOf(x.sh[v]);return ell([g.x,g.y],g.rx,g.ry,g.r,'mu'+(S.mid===x.id&&S.side===s?' sel':''),`data-id="${x.id}" data-s="${s}" tabindex="-1"`)}).join('');
+    mus=`<g>${one('a')}</g><g transform="${MIR}">${one('b')}</g>`;
+  }
+  let nv='';
+  if(S.mode==='ncs'){
+    const s=SI[S.sid],X=p=>v==='b'?[400-p[0],p[1]]:p,pts=s.path().map(X);
+    nv=`<polyline class="nv" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    if(s.rp){const r=X(s.rp());nv+=`<circle class="rec" cx="${r[0]}" cy="${r[1]}" r="6"/><circle cx="${r[0]}" cy="${r[1]}" r="9.5" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`}
+    else{const f=HAND.f[s.ring],q=t=>[f[0][0]+(f[1][0]-f[0][0])*t,f[0][1]+(f[1][1]-f[0][1])*t],o=[-5,0];[.45,.8].forEach(t=>{const c=X(q(t));nv+=`<line class="ring" x1="${c[0]-5}" y1="${c[1]+1}" x2="${c[0]+5}" y2="${c[1]-1}"/>`})}
+    const rl=X(s.rp?s.rp():HAND.f[s.ring][1]);
+    nv+=`<text class="lab" x="${Math.min(360,Math.max(40,rl[0]+(v==='b'?34:-34)))}" y="${rl[1]+4}" text-anchor="middle">${s.rs}</text>`;
+    nv+=s.sites.map((x,i)=>{const p=X(x.p());return `<g class="st" data-i="${i}" role="button" aria-label="Stimulate ${x.n}"><circle class="h" cx="${p[0]}" cy="${p[1]}" r="18"/><circle class="d" cx="${p[0]}" cy="${p[1]}" r="9"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle">S${i+1}</text></g>`}).join('');
+  }
+  const lr=v==='f'?['R','L']:['L','R'];
+  svg.innerHTML=`<g>${side(v)}</g><g transform="${MIR}">${side(v)}</g><g fill="var(--skin)">${torso}</g>${det}${mus}${nv}
+   <text class="vlab" x="16" y="24">${lr[0]}</text><text class="vlab" x="384" y="24" text-anchor="end">${lr[1]}</text><text class="vlab" x="200" y="796" text-anchor="middle">${v==='f'?'Anterior':'Posterior'}</text>
+   <g id="lb"></g>${needle('np')}${needle('nd')}`;
+  placePin();
+}
+function musPos(id,s,v=S.view){const x=MI[id];if(!x.sh[v])return null;const g=shapeOf(x.sh[v]);return{...g,x:s==='b'?400-g.x:g.x}}
+function label(id,s){const lb=$('#lb');if(!lb)return;if(!id){lb.innerHTML='';return}const p=musPos(id,s);if(!p){lb.innerHTML='';return}
+  const x=Math.min(340,Math.max(60,p.x)),y=p.y-Math.max(p.rx,p.ry)-8;
+  lb.innerHTML=`<text class="lab" x="${x}" y="${Math.max(16,y)}" text-anchor="middle"></text>`;lb.firstChild.textContent=MI[id].n}
+function placePin(){const np=$('#np');if(!np)return;const p=S.mode==='emg'&&S.mid?musPos(S.mid,S.side):null;
+  if(!p){np.style.display='none';label(null);return}np.style.display='';np.setAttribute('transform',`translate(${p.x} ${p.y})`);if(!hov)label(S.mid,S.side)}
+svg.addEventListener('pointermove',e=>{const nd=$('#nd');if(!nd||S.mode!=='emg'||e.pointerType==='touch')return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());nd.style.display='';nd.setAttribute('transform',`translate(${p.x} ${p.y})`)});
+svg.addEventListener('pointerleave',()=>{const nd=$('#nd');if(nd)nd.style.display='none';hov=null;placePin()});
+svg.addEventListener('pointerover',e=>{const t=e.target.closest('.mu');if(t){hov=t;label(t.dataset.id,t.dataset.s)}});
+svg.addEventListener('pointerout',e=>{const t=e.target.closest('.mu');if(t){hov=null;placePin()}});
+svg.addEventListener('click',e=>{
+  const t=e.target.closest('.mu');if(t){pick(t.dataset.id,t.dataset.s);return}
+  const st=e.target.closest('.st');if(st)stim(+st.dataset.i);
+});
+
+/* ---------- EMG ---------- */
+function bufFor(st){if(st==='ins')return synth('ins',MI[S.mid]);const key=S.mid+st;return emg.cache[key]||(emg.cache[key]=synth(st,MI[S.mid]))}
+function setAct(st){emg.st=st;emg.buf=S.mid?bufFor(st):null;emg.t0=performance.now();playAudio();renderCtl();scopeHead()}
+function pick(id,s){S.mid=id;S.side=s||S.side;emg.cache={};if(!MI[id].sh[S.view]){S.view=S.view==='f'?'b':'f';syncView()}drawBody();renderInfo();setAct('ins');snap()}
+let ac=null,src=null,sound=false;
+function playAudio(){
+  if(src){try{src.stop()}catch(e){}src=null}
+  if(!sound||!ac||!emg.buf||S.mode!=='emg')return;
+  try{const b=ac.createBuffer(1,emg.buf.length,SR),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.max(-1,Math.min(1,emg.buf[i]*.5+(Math.random()-.5)*.006));
+    src=ac.createBufferSource();src.buffer=b;src.loop=emg.st!=='ins';src.connect(ac.destination);src.start()}catch(e){}
+}
+
+/* ---------- NCS ---------- */
+function stim(i){
+  const s=SI[S.sid];ncs.tr[s.id].add(i);dirty=true;renderInfo();
+  const g=svg.querySelector(`.st[data-i="${i}"]`);if(g){g.classList.remove('fl');void g.getBBox();g.classList.add('fl')}
+}
+function pickStudy(id){S.sid=id;const s=SI[id];S.view=s.v;syncView();drawBody();renderCtl();renderInfo();scopeHead();dirty=true;snap()}
+
+/* ---------- controls & info ---------- */
+const ctl=$('#ctl'),info=$('#info');
+function renderCtl(){
+  if(S.mode==='emg'){
+    ctl.innerHTML=`<div class="row"><button class="btn" id="ins">Move needle</button><div class="seg" role="group" aria-label="Effort">${ACT.map(([k,n])=>`<button data-a="${k}" aria-pressed="${emg.st===k}">${n}</button>`).join('')}</div><button class="btn" id="snd" aria-pressed="${sound}">${sound?'Sound on':'Sound off'}</button></div>`;
+  }else{
+    const g=k=>STUD.filter(s=>s.k===k).map(s=>`<button data-s="${s.id}" aria-pressed="${S.sid===s.id}">${s.n.replace(/ (motor|sensory)$/,'')}</button>`).join('');
+    const s=SI[S.sid];
+    ctl.innerHTML=`<div class="row"><span class="lbl">Motor</span><div class="seg">${g('m')}</div></div><div class="row"><span class="lbl">Sensory</span><div class="seg">${g('s')}</div></div>
+      <div class="row"><span class="lbl">Stimulate</span>${s.sites.map((x,i)=>`<button class="btn" data-i="${i}">S${i+1} ${x.n}</button>`).join('')}${s.sites.length>1?'<button class="btn" id="all">All sites</button>':''}<button class="btn" id="clr">Clear</button></div>`;
+  }
+}
+ctl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='ins'){if(S.mid)setAct('ins');return}
+  if(b.dataset.a){setAct(b.dataset.a);return}
+  if(b.id==='snd'){sound=!sound;if(sound&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){sound=false}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});playAudio();renderCtl();return}
+  if(b.dataset.s){pickStudy(b.dataset.s);return}
+  if(b.dataset.i){stim(+b.dataset.i);return}
+  if(b.id==='all'){SI[S.sid].sites.forEach((x,i)=>ncs.tr[S.sid].add(i));dirty=true;renderInfo();return}
+  if(b.id==='clr'){ncs.tr[S.sid].clear();dirty=true;renderInfo()}
+});
+function rootBar(x){const set=/^[CT]/.test(x.rt[0])?UR:LR;return `<div class="roots">${set.map(r=>`<span class="rt${x.pr.includes(r)?' p':x.rt.includes(r)?' c':''}">${r}</span>`).join('')}</div>`}
+function renderInfo(){
+  if(S.mode==='emg'){
+    const x=MI[S.mid];
+    if(!x){info.innerHTML='<p class="k">No needle inserted</p><h2>Pick a muscle</h2>';return}
+    const distal=x.amp>=1.5;
+    const same=M.filter(o=>o.id!==x.id&&o.pr.some(r=>x.pr.includes(r))).slice(0,10);
+    const nerve=M.filter(o=>o.id!==x.id&&o.nv===x.nv);
+    info.innerHTML=`<p class="k">${sideName(S.view,S.side)} side · needle in</p><h2>${x.n}</h2>
+      <dl class="facts"><div><dt>Nerve</dt><dd>${x.nv}</dd></div><div><dt>Plexus</dt><dd>${x.px}</dd></div>
+      <div style="grid-column:1/-1"><dt>Roots${x.pr.length?' (main root in orange)':''}</dt><dd>${rootBar(x)}</dd></div></dl>
+      <h3>Motor unit potentials in this muscle</h3>
+      <div class="figs">
+        <div class="fg"><div class="t">Amplitude</div><div class="v">${f1(x.amp)} <small>mV</small></div><div class="n">Normal 0.2–${distal?'4':'2'} mV</div></div>
+        <div class="fg"><div class="t">Duration</div><div class="v">${x.dur} <small>ms</small></div><div class="n">Normal 5–15 ms</div></div>
+        <div class="fg"><div class="t">Phases</div><div class="v">3</div><div class="n">Normal ≤ 4</div></div>
+        <div class="fg"><div class="t">Recruitment</div><div class="v">4.5</div><div class="n">Ratio, normal &lt; 5</div></div>
+      </div>
+      <p class="pearl">${x.pe}</p>
+      ${same.length?`<h3>Also ${x.pr.join('/')}</h3><div class="chips">${same.map(o=>`<button data-m="${o.id}">${o.n}</button>`).join('')}</div>`:''}
+      ${nerve.length?`<h3>Also ${x.nv.replace(/ \(.*\)/,'')}</h3><div class="chips">${nerve.map(o=>`<button data-m="${o.id}">${o.n}</button>`).join('')}</div>`:''}`;
+  }else{
+    const s=SI[S.sid],R=ncs.res[s.id],tr=ncs.tr[s.id],nm=s.nm,mo=s.k==='m';
+    const td=(v,bad)=>`<td${bad?' class="bad"':''}>${v}</td>`;
+    let rows='';
+    if(mo){rows=s.sites.map((x,i)=>{const on=tr.has(i),o=R[i];let cv='',seg=i?`${s.sites[i-1].n} to ${x.n}`:`${x.n} to ${s.rs}`,bad=false;
+      if(i&&on&&tr.has(i-1)){const c=x.d/(o.lat-R[i-1].lat);bad=c<nm.cv;cv=Math.round(c)}
+      return `<tr><td>S${i+1} ${x.n}</td>${td(on?f1(o.lat):'—',on&&!i&&o.lat>nm.dl)}${td(on?f1(o.amp):'—',on&&o.amp<nm.amp)}<td>${seg}</td><td>${x.d}</td>${td(i?(cv===''?'—':cv):'',bad)}</tr>`}).join('')}
+    else{const o=R[0],on=tr.has(0),cv=s.sites[0].d/o.lat;rows=`<tr><td>S1 ${s.sites[0].n}</td><td>${on?f1(o.lat):'—'}</td>${td(on?f1(o.pk):'—',on&&o.pk>nm.pl)}${td(on?Math.round(o.amp):'—',on&&o.amp<nm.amp)}<td>${s.sites[0].d}</td>${td(on?Math.round(cv):'—',on&&cv<nm.cv)}</tr>`}
+    const head=mo?'<th>Site</th><th>Latency (ms)</th><th>Amplitude (mV)</th><th>Segment</th><th>Distance (mm)</th><th>Velocity (m/s)</th>':'<th>Site</th><th>Onset (ms)</th><th>Peak (ms)</th><th>Amplitude (µV)</th><th>Distance (mm)</th><th>Velocity (m/s)</th>';
+    const norms=mo?[`Distal latency ≤ ${nm.dl} ms`,`Amplitude ≥ ${f1(nm.amp)} mV`,`Velocity ≥ ${nm.cv} m/s`].concat(nm.f?[`F-wave ≤ ${nm.f} ms`]:[]):[`Peak latency ≤ ${nm.pl} ms`,`Amplitude ≥ ${nm.amp} µV`,`Velocity ≥ ${nm.cv} m/s`];
+    const any=tr.size>0;
+    info.innerHTML=`<p class="k">Right side · recording ${s.rec}${mo?'':' (antidromic)'}</p><h2>${s.n}</h2>
+      <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="norm">${norms.map(n=>`<span>${n}</span>`).join('')}</div>
+      <p class="ok">${any?'All recorded values fall within normal limits.':'Tap an orange stimulation point on the figure, or use the buttons above.'}</p>
+      <p class="pearl">${s.pe}</p>`;
+  }
+}
+info.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)pick(b.dataset.m,S.side)});
+
+/* ---------- scope ---------- */
+const cv=$('#cv'),g=cv.getContext('2d');
+function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(10,Math.round(r.width*d));cv.height=Math.max(10,Math.round(r.height*d));dirty=true}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+function grid(){const W=cv.width,H=cv.height;g.fillStyle='#0b0c0e';g.fillRect(0,0,W,H);g.lineWidth=1;g.strokeStyle='#22252a';g.beginPath();
+  for(let i=1;i<10;i++){const x=Math.round(i*W/10)+.5;g.moveTo(x,0);g.lineTo(x,H)}for(let j=1;j<8;j++){const y=Math.round(j*H/8)+.5;g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
+  g.strokeStyle='#3a3e44';g.strokeRect(.5,.5,W-1,H-1)}
+const dpr=()=>window.devicePixelRatio||1;
+function scopeHead(){
+  if(S.mode==='emg'){const x=MI[S.mid];$('#sl').innerHTML=x?`<b></b> · ${emg.st==='ins'?'insertion':ACT.find(a=>a[0]===emg.st)[1].toLowerCase()+(emg.st==='rest'?'':' effort')}`:'<b>No needle</b>';if(x)$('#sl b').textContent=x.n;
+    $('#sr').textContent=`${SENS[emg.st]>=1000?SENS[emg.st]/1000+' mV':SENS[emg.st]+' µV'}/div · 10 ms/div · 20 Hz–10 kHz`}
+}
+function drawEMG(now){
+  const W=cv.width,H=cv.height;grid();
+  if(!emg.buf){g.fillStyle='#8a9097';g.font=`${14*dpr()}px Geist,system-ui,sans-serif`;g.textAlign='center';g.fillText('Tap a muscle to insert the needle',W/2,H/2-12*dpr());return}
+  let el=(now-emg.t0)/1000;
+  if(emg.st==='ins'&&el>1.2){setAct('rest');el=0}
+  const sw=.1,k=Math.floor(el/sw),pos=(el%sw)/sw,len=emg.buf.length,n=Math.floor(sw*SR),sens=SENS[emg.st]/1000;
+  const yOf=v=>H/2-v/sens*(H/8);
+  const tr=(start,from,to,col)=>{g.strokeStyle=col;g.lineWidth=1.4*dpr();g.beginPath();const a=Math.floor(from*n),b=Math.floor(to*n);for(let i=a;i<=b;i++){const x=i/n*W,y=yOf(emg.buf[(start+i)%len]);i===a?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()};
+  if(k>0&&emg.st!=='ins')tr((k-1)*n,pos,1,'rgba(255,216,74,.32)');
+  tr(k*n,0,pos,'#ffd84a');
+  g.fillStyle='#ff4f00';g.fillRect(pos*W-dpr(),0,2*dpr(),H);
+}
+const nice=x=>[.5,1,2,5,10,20,50,100].find(v=>v>=x)||100;
+const art=t=>t<0?0:t<.12?.9:t<.6?-.45*Math.exp(-(t-.12)/.12):0;
+function drawNCS(){
+  const W=cv.width,H=cv.height,d=dpr();grid();
+  const s=SI[S.sid],R=ncs.res[s.id],tr=[...ncs.tr[s.id]].sort(),rows=s.sites.length,rowH=H/rows,span=s.sw*10,mo=s.k==='m';
+  const maxA=Math.max(...R.map(o=>o.amp)),sens=nice(maxA/(8/rows*(mo?.75:.6)));
+  $('#sl').innerHTML=`<b></b> · ${s.rs}`;$('#sl b').textContent=s.n;
+  $('#sr').textContent=`${sens} ${mo?'mV':'µV'}/div · ${s.sw} ms/div`;
+  g.font=`${12*d}px Geist,system-ui,sans-serif`;
+  if(!tr.length){g.fillStyle='#8a9097';g.textAlign='center';g.font=`${14*d}px Geist,system-ui,sans-serif`;g.fillText('Choose a stimulation site',W/2,H/2);return}
+  const divY=H/8;
+  tr.forEach(i=>{
+    const o=R[i],base=(i+(mo?.82:.62))*rowH,X=t=>t/span*W;
+    g.strokeStyle='#ffd84a';g.lineWidth=1.5*d;g.beginPath();
+    for(let px=0;px<=W;px+=1){const t=px/W*span,v=o.amp*shape(s.k,t-o.lat,o.tau)/o.norm,y=base-(v/sens+art(t))*divY;px?g.lineTo(px,y):g.moveTo(px,y)}
+    g.stroke();
+    g.fillStyle='#ff4f00';g.textAlign='left';
+    const xo=X(o.lat);g.fillRect(xo-d,base+3*d,2*d,10*d);
+    const xp=X(o.pk),yp=base-(o.amp/sens)*divY;g.beginPath();g.moveTo(xp,yp-4*d);g.lineTo(xp-4*d,yp-11*d);g.lineTo(xp+4*d,yp-11*d);g.fill();
+    g.fillStyle='#c9cdd2';g.fillText(`${f1(o.lat)} ms`,xo+5*d,base+14*d);
+    g.fillStyle='#fff';g.fillText(`S${i+1} ${s.sites[i].n}`,8*d,i*rowH+16*d);
+    g.fillStyle='#c9cdd2';g.textAlign='right';g.fillText(`${mo?f1(o.amp)+' mV':Math.round(o.amp)+' µV'}`,W-8*d,i*rowH+16*d);
+  });
+}
+function loop(now){if(S.mode==='emg')drawEMG(now);else if(dirty){drawNCS();dirty=false}requestAnimationFrame(loop)}
+
+/* ---------- mode / view ---------- */
+function syncView(){$('#v-f').setAttribute('aria-pressed',S.view==='f');$('#v-b').setAttribute('aria-pressed',S.view==='b')}
+function setMode(md){S.mode=md;$('#t-emg').setAttribute('aria-pressed',md==='emg');$('#t-ncs').setAttribute('aria-pressed',md==='ncs');
+  $('#q').style.display=md==='emg'?'':'none';
+  $('#hint').textContent=md==='emg'?'Tap a muscle to insert the needle. Both sides are live.':'Yellow line: the nerve. Black disc: recording electrode. Orange: stimulation sites.';
+  if(md==='ncs'){S.view=SI[S.sid].v;syncView()}
+  drawBody();renderCtl();renderInfo();
+  if(md==='emg')setAct(emg.st==='ins'?'rest':emg.st);else{playAudio();dirty=true}
+  snap()}
+$('#t-emg').onclick=()=>setMode('emg');$('#t-ncs').onclick=()=>setMode('ncs');
+$('#v-f').onclick=()=>{S.view='f';syncView();drawBody();snap()};$('#v-b').onclick=()=>{S.view='b';syncView();drawBody();snap()};
+$('#ml').innerHTML=M.map(x=>`<option value="${x.n}"></option>`).join('');
+$('#q').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase(),x=M.find(o=>o.n.toLowerCase()===v)||M.find(o=>o.n.toLowerCase().includes(v));if(x){pick(x.id,S.side);e.target.value=''}});
+
+/* ---------- normal value tables ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trow=a=>`<tr>${a.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`;
+$('#tm tbody').innerHTML=STUD.filter(s=>s.k==='m').map(s=>trow([s.n.replace(' motor',''),s.rec,`≤ ${s.nm.dl} ms`,`≥ ${f1(s.nm.amp)} mV`,`≥ ${s.nm.cv} m/s`,s.nm.f?`≤ ${s.nm.f} ms`:'—'])).join('')+REFX.m.map(trow).join('');
+$('#ts tbody').innerHTML=STUD.filter(s=>s.k==='s').map(s=>trow([s.n.replace(' sensory',''),s.rec,`${s.sites[0].d/10} cm`,`≤ ${s.nm.pl} ms`,`≥ ${s.nm.amp} µV`,`≥ ${s.nm.cv} m/s`])).join('')+REFX.s.map(trow).join('');
+
+/* ---------- boot ---------- */
+function snap(){}
+const start=d=>{
+  if(d&&typeof d==='object'){if(MI[d.mid])S.mid=d.mid;if(d.side==='a'||d.side==='b')S.side=d.side;if(SI[d.sid])S.sid=d.sid;if(d.view==='f'||d.view==='b')S.view=d.view;if(d.mode==='ncs')S.mode='ncs'}
+  if(S.mode==='emg'&&!MI[S.mid].sh[S.view])S.view=MI[S.mid].sh.f?'f':'b';
+  ncs.tr.medm.add(0);ncs.tr.medm.add(1);
+  syncView();setMode(S.mode);emg.st='mild';if(S.mode==='emg')setAct('mild');
+  requestAnimationFrame(loop);
+};
+window.claude?.hot?.snapshot?.(()=>({mode:S.mode,view:S.view,mid:S.mid,side:S.side,sid:S.sid}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
