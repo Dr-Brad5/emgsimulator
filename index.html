@@ -122,13 +122,11 @@ table.rf tr.cur td.dim{color:var(--mut)}
 .big div{background:var(--card);padding:14px}
 .big b{display:block;font-size:24px;line-height:1.15;color:var(--acc2)}
 .big span{font-size:14px;color:var(--mut)}
-footer{background:var(--ink);color:var(--bg);padding:clamp(24px,3vw,40px) max(4vw,16px)}
-footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
-@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
-footer h2{font-size:20px;margin:0 0 6px}
-footer p{margin:0;font-size:15px;opacity:.82}
-footer .lbl{font-size:13px;opacity:.65;margin-bottom:4px}
-footer a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+footer{padding:20px max(4vw,16px) 28px}
+footer .wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 20px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.6}
+footer p{margin:0}
+footer a{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+footer a:hover{border-color:var(--ink)}
 .scroll{overflow-x:auto}
 @media(prefers-reduced-motion:reduce){.st.fl circle.d{animation:none}.mu{transition:none}}
 @media(max-width:600px){table{font-size:13px}th,td{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -316,18 +314,8 @@ footer a{color:inherit;font-weight:600;text-decoration:underline;text-underline-
 </section>
 <footer>
   <div class="wrap">
-    <div>
-      <h2>For educational purposes only</h2>
-      <p>This simulation is for education and training. It is not meant to be used for diagnosis or patient care. Every patient value is simulated and normal, and the waveforms are schematic.</p>
-    </div>
-    <div>
-      <div class="lbl">Built with</div>
-      <p>This site was created using Claude Code.</p>
-    </div>
-    <div>
-      <div class="lbl">Contact</div>
-      <p><a href="mailto:drbrad.meded@gmail.com">drbrad.meded@gmail.com</a></p>
-    </div>
+    <p>For educational purposes only, not for diagnosis or patient care. Patient values are simulated and waveforms are schematic.</p>
+    <p>Created using Claude Code · Contact <a href="mailto:drbrad.meded@gmail.com">drbrad.meded@gmail.com</a></p>
   </div>
 </footer>
 
