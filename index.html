@@ -299,9 +299,9 @@ footer p{max-width:1240px;margin:0 auto}
     <div class="big">
       <div><b>&lt; 300 ms</b><span>Insertional activity after each needle movement</span></div>
       <div><b>Silent</b><span>At rest, apart from end-plate noise near the motor point</span></div>
-      <div><b>0.2–2 mV</b><span>MUAP amplitude; up to about 4 mV in distal hand and foot muscles</span></div>
-      <div><b>5–15 ms</b><span>MUAP duration, longer in proximal muscles and with age</span></div>
-      <div><b>≤ 4 phases</b><span>Polyphasic units under about 10–15% (higher in deltoid and tibialis anterior)</span></div>
+      <div><b>0.2–2 mV</b><span>Typical MUAP amplitude; often larger in hand and foot muscles, and it varies with needle position</span></div>
+      <div><b>5–15 ms</b><span>Typical MUAP duration; it varies by muscle and lengthens with age</span></div>
+      <div><b>≤ 4 phases</b><span>Polyphasic units under about 10–15% in most muscles; up to about 25% in the deltoid</span></div>
       <div><b>Ratio &lt; 5</b><span>Recruitment: second unit joins by about 10 Hz; full interference at maximal effort</span></div>
     </div>
   </div>
@@ -332,7 +332,7 @@ m('rhom','Rhomboid major','Dorsal scapular','C4 C5','C5','Arises from the C5 roo
 m('supra','Supraspinatus','Suprascapular','C5 C6','C5','Upper trunk',{b:[160,154,15,6,8]},'A lesion at the suprascapular notch affects supraspinatus and infraspinatus; one at the spinoglenoid notch affects infraspinatus alone.',.8,11);
 m('infra','Infraspinatus','Suprascapular','C5 C6','C5','Upper trunk',{b:[160,186,16,15,0]},'Isolated infraspinatus denervation points to the spinoglenoid notch, often from a ganglion cyst or in overhead athletes.',.8,11);
 m('delt','Deltoid (middle)','Axillary','C5 C6','C5','Upper trunk, posterior cord',{f:[134,172,13,25,10],b:[134,172,13,25,10]},'Axillary neuropathy follows shoulder dislocation or humeral neck fracture. A core C5 muscle; polyphasic units are normally more common here.',.8,11);
-m('serr','Serratus anterior','Long thoracic','C5 C6 C7','C6','Arises from the C5 to C7 roots, before the plexus',{f:[150,232,7,22,6]},'Weakness gives medial scapular winging. Arises from the roots, so it can be abnormal in radiculopathy but is spared in trunk-level plexopathy.',.7,11);
+m('serr','Serratus anterior','Long thoracic','C5 C6 C7','','Arises from the C5 to C7 roots, before the plexus',{f:[150,232,7,22,6]},'Weakness gives medial scapular winging. Arises from the roots, so it can be abnormal in radiculopathy but is spared in trunk-level plexopathy.',.7,11);
 m('bic','Biceps brachii','Musculocutaneous','C5 C6','C5 C6','Upper trunk, lateral cord',{f:['ua',.5,2,11,40]},'With deltoid and brachioradialis, the core screen for C5 and C6 radiculopathy; also tests the lateral cord.',.7,10);
 m('tri','Triceps (lateral head)','Radial','C6 C7 C8','C7','All three trunks, posterior cord',{b:['ua',.55,0,11,40]},'The best single muscle for C7 radiculopathy. Usually spared in radial neuropathy at the spiral groove because its branches leave above it.',.9,11);
 m('brad','Brachioradialis','Radial','C5 C6','C6','Upper trunk, posterior cord',{f:['fa',.22,-10,7,28]},'A radial C5/C6 muscle: abnormal with radial neuropathy at the spiral groove, spared in posterior interosseous neuropathy.',.8,10);
@@ -356,7 +356,7 @@ m('tfl','Tensor fasciae latae','Superior gluteal','L4 L5 S1','L5','Lumbosacral p
 m('ta','Tibialis anterior','Deep peroneal (fibular)','L4 L5','L4 L5','Lumbosacral plexus, sciatic nerve',{f:['lg',.35,-6,7,40]},'The first muscle to sample in foot drop: abnormal in peroneal and sciatic neuropathy and in L5 (and L4) radiculopathy.',1.2,12);
 m('pl','Peroneus longus','Superficial peroneal (fibular)','L5 S1','L5','Lumbosacral plexus, sciatic nerve',{f:['lg',.3,-16,6,30]},'With tibialis anterior, separates a common peroneal lesion (both abnormal) from a deep peroneal one (peroneus longus normal).',1.1,11);
 m('ehl','Extensor hallucis longus','Deep peroneal (fibular)','L5 S1','L5','Lumbosacral plexus, sciatic nerve',{f:['lg',.72,-3,5,18]},'One of the most sensitive muscles for L5 radiculopathy.',1.1,11);
-m('edb','Extensor digitorum brevis','Deep peroneal (fibular)','L5 S1','S1','Lumbosacral plexus, sciatic nerve',{f:[161,768,8,5,0]},'Recording site for peroneal motor studies. Mild changes are common in healthy feet, so interpret it with care.',1.8,10);
+m('edb','Extensor digitorum brevis','Deep peroneal (fibular)','L5 S1','L5 S1','Lumbosacral plexus, sciatic nerve',{f:[161,768,8,5,0]},'Recording site for peroneal motor studies. Mild changes are common in healthy feet, so interpret it with care.',1.8,10);
 m('ah','Abductor hallucis','Medial plantar (tibial)','S1 S2','S1','Lumbosacral plexus, sciatic nerve',{f:[178,770,5,10,-8]},'Recording site for tibial motor studies; abnormal in tarsal tunnel syndrome.',2,10);
 m('gmed','Gluteus medius','Superior gluteal','L4 L5 S1','L5','Lumbosacral plexus',{b:[160,402,16,13,-15]},'A proximal L5 muscle: abnormal in L5 radiculopathy, normal in peroneal and sciatic neuropathy.',1,12);
 m('gmax','Gluteus maximus','Inferior gluteal','L5 S1 S2','S1','Lumbosacral plexus',{b:[180,440,20,22,0]},'A proximal S1 muscle that is spared in sciatic neuropathy.',1,13);
@@ -376,7 +376,7 @@ const STUD=[
   pe:'A prolonged distal latency with normal forearm velocity is the classic pattern of carpal tunnel syndrome.'},
  {id:'ulnm',n:'Ulnar motor',k:'m',v:'f',rec:'Abductor digiti minimi',rs:'ADM',path:()=>[at('ua',.15,24),at('ua',.7,16),at('ua',1,18),at('fa',.5,12),at('fa',1,10),at('hd',.32,9)],rp:()=>at('hd',.32,9),
   sites:[{n:'Wrist',p:()=>at('fa',.82,11),d:80},{n:'Below elbow',p:()=>at('fa',.12,15),d:200},{n:'Above elbow',p:()=>at('ua',.8,17),d:100,slow:3}],nm:{dl:3.3,amp:6,cv:49,f:32},sim:{dl:2.8,amp:10,cv:60},sw:2,
-  pe:'Compare the across-elbow segment with the forearm: focal slowing (more than about 10 m/s) or a drop in amplitude across the elbow localizes ulnar neuropathy there.'},
+  pe:'Compare the across-elbow segment with the forearm: focal slowing beyond the limit (15 m/s or 23% in the AANEM chart; older AANEM guidance used 10 m/s) or a drop in amplitude across the elbow localizes ulnar neuropathy there.'},
  {id:'radm',n:'Radial motor',k:'m',v:'b',rec:'Extensor indicis',rs:'EIP',path:()=>[at('ua',.1,10),at('ua',.5,-6),at('ua',1,-12),at('fa',.5,-4),at('fa',.8,3)],rp:()=>at('fa',.82,3),
   sites:[{n:'Forearm',p:()=>at('fa',.6,-2),d:60},{n:'Elbow',p:()=>at('ua',.95,-12),d:140},{n:'Spiral groove',p:()=>at('ua',.5,-7),d:100}],nm:{dl:2.9,amp:2,cv:49},sim:{dl:2.2,amp:5,cv:62},sw:2,
   pe:'A drop in amplitude between the elbow and the spiral groove indicates conduction block at the groove, as in Saturday night palsy.'},
@@ -609,8 +609,8 @@ function renderInfo(){
       <div style="grid-column:1/-1"><dt>Roots${x.pr.length?' (main root in orange)':''}</dt><dd>${rootBar(x)}</dd></div></dl>
       <h3>Motor unit potentials in this muscle</h3>
       <div class="figs">
-        <div class="fg"><div class="t">Amplitude</div><div class="v">${f1(x.amp)} <small>mV</small></div><div class="n">Normal 0.2–${distal?'4':'2'} mV</div></div>
-        <div class="fg"><div class="t">Duration</div><div class="v">${f1(x.dur)} <small>ms</small></div><div class="n">Normal 5–15 ms</div></div>
+        <div class="fg"><div class="t">Amplitude</div><div class="v">${f1(x.amp)} <small>mV</small></div><div class="n">Typical 0.2–2 mV${distal?', larger distally':''}</div></div>
+        <div class="fg"><div class="t">Duration</div><div class="v">${f1(x.dur)} <small>ms</small></div><div class="n">Typical 5–15 ms</div></div>
         <div class="fg"><div class="t">Phases</div><div class="v">3</div><div class="n">Normal ≤ 4</div></div>
         <div class="fg"><div class="t">Recruitment</div><div class="v">4.5</div><div class="n">Ratio, normal &lt; 5</div></div>
       </div>
