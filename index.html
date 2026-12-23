@@ -61,7 +61,18 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:1
 #cv{display:block;width:100%;height:clamp(220px,32vw,330px)}
 .ctl{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pat label{display:inline-flex;align-items:center;gap:6px;font-size:15px}.pat input{width:64px;flex:none;padding:0 10px}
+.pband{padding-block:12px 0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px clamp(16px,2.4vw,28px);display:grid;gap:14px}
+.phd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.phd h2{font-size:24px;margin:0}.psum{margin:0;color:var(--mut)}
+.pfields{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px}.fld>span:first-child{font-size:13px;color:var(--mut)}
+.iw{display:inline-flex;align-items:center;gap:6px}.iw em{font-style:normal;color:var(--mut);font-size:14px}
+.pcard input{width:72px;flex:none;padding:0 10px}
+.bmi{font-size:24px;line-height:44px;font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.pre>span{font-size:13px;color:var(--mut)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pcard .small{margin:0}
+.pcard .seg{padding:2px}.pcard .seg button{min-height:40px}
 .row .lbl{font-size:14px;color:var(--mut);width:70px}
 .info{margin-top:22px}
 .k{margin:0 0 4px;color:var(--mut);font-size:14px}
@@ -134,6 +145,10 @@ footer p{max-width:1240px;margin:0 auto}
     </div>
   </div>
 </header>
+
+<section class="band pband" aria-labelledby="ph">
+  <div class="wrap pcard" id="pcard"></div>
+</section>
 
 <main class="band">
   <div class="wrap grid">
@@ -522,7 +537,7 @@ svg.addEventListener('click',e=>{
 });
 
 /* ---------- EMG ---------- */
-function bufFor(st){if(st==='ins')return synth('ins',MI[S.mid]);const key=S.mid+st;return emg.cache[key]||(emg.cache[key]=synth(st,MI[S.mid]))}
+function bufFor(st){const mu=muA(MI[S.mid]);if(st==='ins')return synth('ins',mu);const key=S.mid+st;return emg.cache[key]||(emg.cache[key]=synth(st,mu))}
 function setAct(st){emg.st=st;emg.buf=S.mid?bufFor(st):null;emg.t0=performance.now();playAudio();renderCtl();scopeHead()}
 function pick(id,s){S.mid=id;S.side=s||S.side;emg.cache={};if(!MI[id].sh[S.view]){S.view=S.view==='f'?'b':'f';syncView()}drawBody();renderInfo();setAct('ins');snap()}
 let ac=null,src=null,sound=false;
@@ -546,24 +561,41 @@ const PRE=[['Woman, 28',{age:28,sex:'F',ft:5,in:5,lb:130}],['Man, 45',{age:45,se
 function markRef(){const a=Math.min(79,Math.max(19,P.age)),b=bmi(),h=hIn(),keys=[P.sex,h<67?'p0':'p1',h<63?'t0':h<67?'t1':'t2'];
   document.querySelectorAll('#normals tr[data-a]').forEach(r=>{const[l,u]=r.dataset.a.split('-').map(Number);let ok=a>=l&&a<=u;if(r.dataset.b){const[l2,u2]=r.dataset.b.split('-').map(Number);ok=ok&&b>=l2&&b<u2}r.classList.toggle('cur',ok);
     r.querySelectorAll('td[data-c]').forEach(c=>{const m=keys.includes(c.dataset.c);c.classList.toggle('hit',ok&&m);c.classList.toggle('dim',ok&&!m)})});
-  const rc=$('#refcur');if(rc)rc.textContent=`Shaded rows match the current patient, a ${pdesc()}. Change the patient in nerve conduction mode.`}
-function patChanged(){markRef();try{localStorage.setItem('emgsim-patient',JSON.stringify(P))}catch(e){}rerun();renderInfo();dirty=true;const pb=$('#pb');if(pb)pb.textContent=`BMI ${f1(bmi())}`;snap()}
-ctl.addEventListener('input',e=>{const t=e.target,v=Math.round(+t.value);if(!t.id||!/^p[afiw]$/.test(t.id)||!isFinite(v)||t.value==='')return;
+  const rc=$('#refcur');if(rc)rc.textContent=`Shaded rows match the current patient, a ${pdesc()}. Change the patient at the top of the page.`}
+function patChanged(){markRef();try{localStorage.setItem('emgsim-patient',JSON.stringify(P))}catch(e){}rerun();emg.cache={};
+  if(S.mode==='emg'&&S.mid)setAct(emg.st==='ins'?'rest':emg.st);renderInfo();dirty=true;updPat();snap()}
+const pcard=$('#pcard');
+function renderPat(){
+  pcard.innerHTML=`<div class="phd"><h2 id="ph">Patient</h2><p class="psum" id="psum"></p></div>
+    <div class="pfields">
+      <label class="fld"><span>Age</span><span class="iw"><input id="pa" type="number" inputmode="numeric" min="18" max="95" value="${P.age}"><em>years</em></span></label>
+      <div class="fld"><span>Sex</span><div class="seg" role="group" aria-label="Sex">${[['F','Female'],['M','Male']].map(([k,n])=>`<button data-x="${k}" aria-pressed="${P.sex===k}">${n}</button>`).join('')}</div></div>
+      <div class="fld"><span>Height</span><span class="iw"><input id="pf" type="number" inputmode="numeric" min="4" max="7" value="${P.ft}" aria-label="Height, feet"><em>ft</em><input id="pi" type="number" inputmode="numeric" min="0" max="11" value="${P.in}" aria-label="Height, inches"><em>in</em></span></div>
+      <label class="fld"><span>Weight</span><span class="iw"><input id="pw" type="number" inputmode="numeric" min="70" max="500" value="${P.lb}"><em>lb</em></span></label>
+      <div class="fld"><span>BMI</span><b class="bmi" id="pb"></b></div>
+    </div>
+    <div class="pre"><span>Presets</span><div class="chips">${PRE.map((x,i)=>`<button data-p="${i}">${x[0]}</button>`).join('')}</div></div>
+    <p class="small" id="pnote"></p>`;
+  updPat()}
+function updPat(){
+  if(!$('#psum'))return;
+  $('#psum').textContent=`${P.age}-year-old ${P.sex==='M'?'man':'woman'} · ${ftin(hIn())} · ${P.lb} lb`;
+  $('#pb').textContent=f1(bmi());
+  pcard.querySelectorAll('button[data-p]').forEach(b=>{const q=PRE[+b.dataset.p][1];b.setAttribute('aria-pressed',Object.keys(q).every(k=>P[k]===q[k]))});
+  $('#pnote').textContent=S.mode==='emg'?'Needle EMG uses age: motor unit amplitude and duration grow with age. Sex, height and weight change the nerve conduction limits.':'Nerve conduction limits follow the AANEM rows for this age, sex, height and BMI.'}
+pcard.addEventListener('input',e=>{const t=e.target,v=Math.round(+t.value);if(!t.id||!/^p[afiw]$/.test(t.id)||!isFinite(v)||t.value==='')return;
   const lim={pa:[18,95,'age'],pf:[4,7,'ft'],pi:[0,11,'in'],pw:[70,500,'lb']}[t.id];if(v<lim[0]||v>lim[1])return;P[lim[2]]=v;patChanged()});
+pcard.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.x){P.sex=b.dataset.x;renderPat();patChanged()}
+  else if(b.dataset.p){Object.assign(P,PRE[+b.dataset.p][1]);renderPat();patChanged()}});
+const muA=x=>{const k=Math.max(-.08,Math.min(.2,.004*(P.age-30)));return{...x,amp:x.amp*(1+k*.5),dur:Math.round(x.dur*(1+k)*10)/10}};
 function renderCtl(){
   if(S.mode==='emg'){
     ctl.innerHTML=`<div class="row"><button class="btn" id="ins">Move needle</button><div class="seg" role="group" aria-label="Effort">${ACT.map(([k,n])=>`<button data-a="${k}" aria-pressed="${emg.st===k}">${n}</button>`).join('')}</div><button class="btn" id="snd" aria-pressed="${sound}">${sound?'Sound on':'Sound off'}</button></div>`;
   }else{
     const g=k=>STUD.filter(s=>s.k===k).map(s=>`<button data-s="${s.id}" aria-pressed="${S.sid===s.id}">${s.n.replace(/ (motor|sensory)$/,'')}</button>`).join('');
     const s=SI[S.sid];
-    ctl.innerHTML=`<div class="row pat"><span class="lbl">Patient</span>
-        <label>Age <input id="pa" type="number" inputmode="numeric" min="18" max="95" value="${P.age}"></label>
-        <div class="seg" role="group" aria-label="Sex">${[['F','Female'],['M','Male']].map(([k,n])=>`<button data-x="${k}" aria-pressed="${P.sex===k}">${n}</button>`).join('')}</div>
-        <label>Height <input id="pf" type="number" inputmode="numeric" min="4" max="7" value="${P.ft}"> ft <input id="pi" type="number" inputmode="numeric" min="0" max="11" value="${P.in}"> in</label>
-        <label>Weight <input id="pw" type="number" inputmode="numeric" min="70" max="500" value="${P.lb}"> lb</label>
-        <span class="small" id="pb">BMI ${f1(bmi())}</span></div>
-      <div class="row"><span class="lbl"></span><div class="chips">${PRE.map((x,i)=>`<button data-p="${i}">${x[0]}</button>`).join('')}</div></div>
-      <div class="row"><span class="lbl">Motor</span><div class="seg">${g('m')}</div></div><div class="row"><span class="lbl">Sensory</span><div class="seg">${g('s')}</div></div>
+    ctl.innerHTML=`<div class="row"><span class="lbl">Motor</span><div class="seg">${g('m')}</div></div><div class="row"><span class="lbl">Sensory</span><div class="seg">${g('s')}</div></div>
       <div class="row"><span class="lbl">Stimulate</span>${s.sites.map((x,i)=>`<button class="btn" data-i="${i}">S${i+1} ${x.n}</button>`).join('')}${s.sites.length>1?'<button class="btn" id="all">All sites</button>':''}<button class="btn" id="clr">Clear</button></div>`;
   }
 }
@@ -573,8 +605,6 @@ ctl.addEventListener('click',e=>{
   if(b.dataset.a){setAct(b.dataset.a);return}
   if(b.id==='snd'){sound=!sound;if(sound&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){sound=false}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});playAudio();renderCtl();return}
   if(b.dataset.s){pickStudy(b.dataset.s);return}
-  if(b.dataset.x){P.sex=b.dataset.x;renderCtl();patChanged();return}
-  if(b.dataset.p){Object.assign(P,PRE[+b.dataset.p][1]);renderCtl();patChanged();return}
   if(b.dataset.i){stim(+b.dataset.i);return}
   if(b.id==='all'){SI[S.sid].sites.forEach((x,i)=>ncs.tr[S.sid].add(i));dirty=true;renderInfo();return}
   if(b.id==='clr'){ncs.tr[S.sid].clear();dirty=true;renderInfo()}
@@ -582,18 +612,18 @@ ctl.addEventListener('click',e=>{
 function rootBar(x){const set=/^[CT]/.test(x.rt[0])?UR:LR;return `<div class="roots">${set.map(r=>`<span class="rt${x.pr.includes(r)?' p':x.rt.includes(r)?' c':''}">${r}</span>`).join('')}</div>`}
 function renderInfo(){
   if(S.mode==='emg'){
-    const x=MI[S.mid];
+    const x0=MI[S.mid],x=x0&&muA(x0);
     if(!x){info.innerHTML='<p class="k">No needle inserted</p><h2>Pick a muscle</h2>';return}
-    const distal=x.amp>=1.5;
+    const distal=x0.amp>=1.5;
     const same=M.filter(o=>o.id!==x.id&&o.pr.some(r=>x.pr.includes(r))).slice(0,10);
     const nerve=M.filter(o=>o.id!==x.id&&o.nv===x.nv);
-    info.innerHTML=`<p class="k">${sideName(S.view,S.side)} side · needle in</p><h2>${x.n}</h2>
+    info.innerHTML=`<p class="k">${sideName(S.view,S.side)} side · needle in · ${P.age}-year-old patient</p><h2>${x.n}</h2>
       <dl class="facts"><div><dt>Nerve</dt><dd>${x.nv}</dd></div><div><dt>Plexus</dt><dd>${x.px}</dd></div>
       <div style="grid-column:1/-1"><dt>Roots${x.pr.length?' (main root in orange)':''}</dt><dd>${rootBar(x)}</dd></div></dl>
       <h3>Motor unit potentials in this muscle</h3>
       <div class="figs">
         <div class="fg"><div class="t">Amplitude</div><div class="v">${f1(x.amp)} <small>mV</small></div><div class="n">Normal 0.2–${distal?'4':'2'} mV</div></div>
-        <div class="fg"><div class="t">Duration</div><div class="v">${x.dur} <small>ms</small></div><div class="n">Normal 5–15 ms</div></div>
+        <div class="fg"><div class="t">Duration</div><div class="v">${f1(x.dur)} <small>ms</small></div><div class="n">Normal 5–15 ms</div></div>
         <div class="fg"><div class="t">Phases</div><div class="v">3</div><div class="n">Normal ≤ 4</div></div>
         <div class="fg"><div class="t">Recruitment</div><div class="v">4.5</div><div class="n">Ratio, normal &lt; 5</div></div>
       </div>
@@ -689,7 +719,7 @@ function setMode(md){S.mode=md;$('#t-emg').setAttribute('aria-pressed',md==='emg
   $('#q').style.display=md==='emg'?'':'none';
   $('#hint').textContent=md==='emg'?'Tap a muscle to insert the needle. Both sides are live.':'Yellow line: the nerve. Black disc: recording electrode. Orange: stimulation sites.';
   if(md==='ncs'){S.view=SI[S.sid].v;syncView()}
-  drawBody();renderCtl();renderInfo();
+  drawBody();renderCtl();renderInfo();updPat();
   if(md==='emg')setAct(emg.st==='ins'?'rest':emg.st);else{playAudio();dirty=true}
   snap()}
 $('#t-emg').onclick=()=>setMode('emg');$('#t-ncs').onclick=()=>setMode('ncs');
@@ -704,7 +734,7 @@ const start=d=>{
   if(S.mode==='emg'&&!MI[S.mid].sh[S.view])S.view=MI[S.mid].sh.f?'f':'b';
   ncs.tr.medm.add(0);ncs.tr.medm.add(1);
   syncView();setMode(S.mode);emg.st='mild';if(S.mode==='emg')setAct('mild');
-  markRef();requestAnimationFrame(loop);
+  renderPat();markRef();requestAnimationFrame(loop);
 };
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,view:S.view,mid:S.mid,side:S.side,sid:S.sid}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
