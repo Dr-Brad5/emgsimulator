@@ -14,9 +14,10 @@ An interactive, single-page training simulator for electrodiagnostic medicine.
 - Motor: median, ulnar, radial, peroneal, tibial
 - Sensory (antidromic): median, ulnar, radial, sural, superficial peroneal
 - Tap stimulation sites to record waveforms; latency, amplitude, distance and conduction velocity are calculated and checked against normal values
+- Set the patient's age, sex, height and weight (or pick a preset); normal limits follow the matching age, sex, height and BMI rows of the AANEM reference chart
 
 **Reference**
-- Adult normal values for motor and sensory conduction and for needle EMG
+- Adult normal values for motor and sensory conduction (AANEM, stratified by age, sex, height and BMI) and for needle EMG
 
 ## Running it
 
@@ -26,4 +27,4 @@ It's one self-contained file. Open `index.html` in a browser, or turn on GitHub 
 ## Notes
 
 For education only. All patient values are simulated and normal, and the waveforms are schematic.
-Reference values are commonly cited adult values (Preston & Shapiro); each laboratory should use its own normals.
+Nerve conduction limits come from the AANEM Normative Data Task Force chart (Chen et al., Muscle & Nerve 2016;54:371–377). Studies and measures not in that chart (radial motor, superficial peroneal, sensory velocities, F-waves) use Preston & Shapiro values. Each laboratory should use its own normals.

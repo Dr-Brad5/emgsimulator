@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EMG and NCS simulator</title>
-<meta name="claude:search" content="An interactive electrodiagnostic training simulator. Tap a muscle on a front or back body figure to insert an EMG needle and see its nerve, root and plexus with a live motor unit trace and sound, or pick a nerve conduction study and stimulate sites to record waveforms, latencies, amplitudes and velocities. Includes adult normal value tables. Styled like an EMG machine with a black oscilloscope screen.">
+<meta name="claude:search" content="An interactive electrodiagnostic training simulator with adjustable patient age, sex, height and weight. Tap a muscle on a front or back body figure to insert an EMG needle and see its nerve, root and plexus with a live motor unit trace and sound, or pick a nerve conduction study and stimulate sites to record waveforms, latencies, amplitudes and velocities. Includes adult normal value tables. Styled like an EMG machine with a black oscilloscope screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +61,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:1
 #cv{display:block;width:100%;height:clamp(220px,32vw,330px)}
 .ctl{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pat label{display:inline-flex;align-items:center;gap:6px;font-size:15px}.pat input{width:64px;flex:none;padding:0 10px}
 .row .lbl{font-size:14px;color:var(--mut);width:70px}
 .info{margin-top:22px}
 .k{margin:0 0 4px;color:var(--mut);font-size:14px}
@@ -149,17 +150,38 @@ footer p{max-width:1240px;margin:0 auto}
 <section class="band ref" id="normals">
   <div class="wrap">
     <h2>Adult normal values</h2>
-    <p class="small">Commonly cited adult reference values (Preston &amp; Shapiro, Electromyography and Neuromuscular Disorders). Values vary with age, height and limb temperature (keep upper limbs at 32 °C or warmer, lower limbs at 30 °C or warmer), and each laboratory should use its own normals.</p>
+    <p class="small">From the AANEM Normative Data Task Force chart (Chen et al., Muscle &amp; Nerve 2016;54:371–377). Latency limits are the 97th percentile, motor amplitude and velocity limits the 3rd percentile, and sensory amplitude limits the mean minus 2 SD. Motor studies record 8 cm from the distal stimulation site; median and ulnar sensory studies use 14 cm. Keep the arms above 32 °C and the legs above 31 °C. The simulator applies the row that matches the patient you set; each laboratory should still use its own normals.</p>
     <div class="cols">
       <div>
         <h3>Motor conduction</h3>
-        <div class="scroll"><table class="stack" id="tm"><thead><tr><th>Nerve</th><th>Recording</th><th>Distal latency</th><th>Amplitude</th><th>Velocity</th><th>F-wave</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll"><table class="stack"><thead><tr><th>Nerve</th><th>Distal latency</th><th>Amplitude</th><th>Velocity</th></tr></thead><tbody>
+          <tr><td>Median (APB)</td><td>All ≤ 4.5 ms<br>19–49: M ≤ 4.6, F ≤ 4.4<br>50–79: M ≤ 4.7, F ≤ 4.4</td><td>All ≥ 4.1 mV<br>19–39: ≥ 5.9<br>40–59: ≥ 4.2<br>60–79: ≥ 3.8</td><td>All ≥ 49 m/s<br>19–39: M ≥ 49, F ≥ 53<br>40–79: M ≥ 47, F ≥ 51</td></tr>
+          <tr><td>Ulnar (ADM)</td><td>≤ 3.7 ms</td><td>≥ 7.9 mV</td><td>Below elbow ≥ 52 m/s<br>Across elbow ≥ 43<br>Above elbow ≥ 50</td></tr>
+          <tr><td>Peroneal (EDB)</td><td>≤ 6.5 ms</td><td>All ≥ 1.3 mV<br>19–39: ≥ 2.6<br>40–79: ≥ 1.1</td><td>Ankle to fibular head, all ≥ 38 m/s<br>19–39: under 5′7″ ≥ 43, taller ≥ 37<br>40–79: under 5′7″ ≥ 39, taller ≥ 36<br>Across fibular head ≥ 42</td></tr>
+          <tr><td>Tibial (AH)</td><td>≤ 6.1 ms</td><td>All ≥ 4.4 mV<br>19–29: ≥ 5.8<br>30–59: ≥ 5.3<br>60–79: ≥ 1.1 (as printed)</td><td>All ≥ 39 m/s<br>19–49: under 5′3″ ≥ 44, 5′3″–5′7″ ≥ 42, 5′7″ and over ≥ 37<br>50–79: under 5′3″ ≥ 40, 5′3″–5′7″ ≥ 37, 5′7″ and over ≥ 34</td></tr>
+        </tbody></table></div>
+        <p class="small">Acceptable drops: ulnar across the elbow, slowing under 15 m/s or 23%. Peroneal amplitude, 32% ankle to below fibular head and 25% across it (velocity 6 m/s or 12%). Tibial amplitude, 71% (10.3 mV) ankle to knee.</p>
       </div>
       <div>
         <h3>Sensory conduction (antidromic)</h3>
-        <div class="scroll"><table class="stack" id="ts"><thead><tr><th>Nerve</th><th>Recording</th><th>Distance</th><th>Peak latency</th><th>Amplitude</th><th>Velocity</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll"><table class="stack"><thead><tr><th>Nerve</th><th>Onset / peak latency</th><th>Amplitude, onset–peak</th><th>Amplitude, peak–peak</th></tr></thead><tbody>
+          <tr><td>Median, digit 2 (wrist 14 cm)</td><td>≤ 3.3 / 4.0 ms<br>Palm 7 cm: ≤ 1.6 / 2.3</td><td>All ≥ 11 µV<br>19–49: BMI under 24 ≥ 17, 24+ ≥ 11<br>50–79: BMI under 24 ≥ 9, 24+ ≥ 7</td><td>All ≥ 13 µV<br>19–49: ≥ 19, ≥ 13<br>50–79: ≥ 15, ≥ 8</td></tr>
+          <tr><td>Ulnar, digit 5 (14 cm)</td><td>≤ 3.1 / 4.0 ms</td><td>All ≥ 10 µV<br>19–49: BMI under 24 ≥ 14, 24+ ≥ 11<br>50–79: BMI under 24 ≥ 10, 24+ ≥ 5</td><td>All ≥ 9 µV<br>19–49: ≥ 13, ≥ 8<br>50–79: ≥ 13, ≥ 4</td></tr>
+          <tr><td>Superficial radial (10 cm)</td><td>≤ 2.2 / 2.8 ms</td><td>≥ 7 µV</td><td>≥ 11 µV</td></tr>
+          <tr><td>Sural (14 cm)</td><td>≤ 3.6 / 4.5 ms</td><td>≥ 4 µV</td><td>≥ 4 µV</td></tr>
+          <tr><td>Medial antebrachial cutaneous (10 cm)</td><td>Peak ≤ 2.6 ms</td><td>≥ 4 µV</td><td>≥ 3 µV</td></tr>
+          <tr><td>Lateral antebrachial cutaneous (10 cm)</td><td>Peak ≤ 2.5 ms</td><td>≥ 5 µV</td><td>≥ 6 µV</td></tr>
+        </tbody></table></div>
+        <p class="small">Median minus ulnar latency at the wrist: sensory ≤ 0.5 ms onset, ≤ 0.4 ms peak; motor ≤ 1.5 ms (1.4 at 19–49, 1.7 at 50–79).</p>
       </div>
     </div>
+    <h3>Not in the AANEM chart (Preston &amp; Shapiro values)</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Normal limit</th></tr></thead><tbody>
+      <tr><td>Radial motor (EIP)</td><td>Distal latency ≤ 2.9 ms, amplitude ≥ 2.0 mV, velocity ≥ 49 m/s</td></tr>
+      <tr><td>Superficial peroneal sensory (14 cm)</td><td>Peak latency ≤ 4.4 ms, amplitude ≥ 6 µV, velocity ≥ 40 m/s</td></tr>
+      <tr><td>Sensory velocities</td><td>Median, ulnar and radial ≥ 50 m/s; sural ≥ 40 m/s</td></tr>
+      <tr><td>Minimum F-wave latency</td><td>Median ≤ 31 ms, ulnar ≤ 32 ms, peroneal and tibial ≤ 56 ms</td></tr>
+    </tbody></table></div>
     <h3>Needle EMG in a normal muscle</h3>
     <div class="big">
       <div><b>&lt; 300 ms</b><span>Insertional activity after each needle movement</span></div>
@@ -237,25 +259,25 @@ const MI=Object.fromEntries(M.map(x=>[x.id,x]));
 /* ---------- nerve conduction studies ---------- */
 const STUD=[
  {id:'medm',n:'Median motor',k:'m',v:'f',rec:'Abductor pollicis brevis',rs:'APB',path:()=>[at('ua',.15,22),at('ua',.6,12),at('ua',1,7),at('fa',.5,3),at('fa',1,3),at('hd',.25,-9)],rp:()=>at('hd',.25,-9),
-  sites:[{n:'Wrist',p:()=>at('fa',.82,3),d:70},{n:'Elbow',p:()=>at('ua',.95,8),d:230}],nm:{dl:4.4,amp:4,cv:49,f:31},sim:{dl:3.4,amp:9,cv:57},sw:2,
+  sites:[{n:'Wrist',p:()=>at('fa',.82,3),d:80},{n:'Elbow',p:()=>at('ua',.95,8),d:230}],nm:{dl:4.4,amp:4,cv:49,f:31},sim:{dl:3.4,amp:9,cv:57},sw:2,
   pe:'A prolonged distal latency with normal forearm velocity is the classic pattern of carpal tunnel syndrome.'},
  {id:'ulnm',n:'Ulnar motor',k:'m',v:'f',rec:'Abductor digiti minimi',rs:'ADM',path:()=>[at('ua',.15,24),at('ua',.7,16),at('ua',1,18),at('fa',.5,12),at('fa',1,10),at('hd',.32,9)],rp:()=>at('hd',.32,9),
-  sites:[{n:'Wrist',p:()=>at('fa',.82,11),d:70},{n:'Below elbow',p:()=>at('fa',.12,15),d:200},{n:'Above elbow',p:()=>at('ua',.8,17),d:100,slow:3}],nm:{dl:3.3,amp:6,cv:49,f:32},sim:{dl:2.8,amp:10,cv:60},sw:2,
+  sites:[{n:'Wrist',p:()=>at('fa',.82,11),d:80},{n:'Below elbow',p:()=>at('fa',.12,15),d:200},{n:'Above elbow',p:()=>at('ua',.8,17),d:100,slow:3}],nm:{dl:3.3,amp:6,cv:49,f:32},sim:{dl:2.8,amp:10,cv:60},sw:2,
   pe:'Compare the across-elbow segment with the forearm: focal slowing (more than about 10 m/s) or a drop in amplitude across the elbow localizes ulnar neuropathy there.'},
  {id:'radm',n:'Radial motor',k:'m',v:'b',rec:'Extensor indicis',rs:'EIP',path:()=>[at('ua',.1,10),at('ua',.5,-6),at('ua',1,-12),at('fa',.5,-4),at('fa',.8,3)],rp:()=>at('fa',.82,3),
   sites:[{n:'Forearm',p:()=>at('fa',.6,-2),d:60},{n:'Elbow',p:()=>at('ua',.95,-12),d:140},{n:'Spiral groove',p:()=>at('ua',.5,-7),d:100}],nm:{dl:2.9,amp:2,cv:49},sim:{dl:2.2,amp:5,cv:62},sw:2,
   pe:'A drop in amplitude between the elbow and the spiral groove indicates conduction block at the groove, as in Saturday night palsy.'},
  {id:'perm',n:'Peroneal motor',k:'m',v:'f',lo:1,rec:'Extensor digitorum brevis',rs:'EDB',path:()=>[at('th',.85,-14),at('th',1,-20),at('lg',.1,-20),at('lg',.6,-6),at('lg',1,-1),[161,768]],rp:()=>[161,768],
-  sites:[{n:'Ankle',p:()=>at('lg',.88,-2),d:90},{n:'Below fibular head',p:()=>at('lg',.12,-19),d:300},{n:'Lateral popliteal fossa',p:()=>at('th',.9,-16),d:100,slow:2}],nm:{dl:6.5,amp:2,cv:44,f:56},sim:{dl:4.5,amp:6,cv:48},sw:5,
+  sites:[{n:'Ankle',p:()=>at('lg',.88,-2),d:80},{n:'Below fibular head',p:()=>at('lg',.12,-19),d:300},{n:'Lateral popliteal fossa',p:()=>at('th',.9,-16),d:100,slow:2}],nm:{dl:6.5,amp:2,cv:44,f:56},sim:{dl:4.5,amp:6,cv:48},sw:5,
   pe:'Conduction block or focal slowing between below the fibular head and the popliteal fossa localizes peroneal neuropathy at the fibular head.'},
  {id:'tibm',n:'Tibial motor',k:'m',v:'b',lo:1,rec:'Abductor hallucis',rs:'AH',path:()=>[at('th',.75,2),at('th',1,0),at('lg',.5,4),at('lg',.95,12),[180,766]],rp:()=>[180,766],
-  sites:[{n:'Ankle',p:()=>at('lg',.9,13),d:90},{n:'Popliteal fossa',p:()=>at('th',.98,0),d:400}],nm:{dl:5.8,amp:4,cv:41,f:56},sim:{dl:4.2,amp:12,cv:47},sw:5,
+  sites:[{n:'Ankle',p:()=>at('lg',.9,13),d:80},{n:'Popliteal fossa',p:()=>at('th',.98,0),d:400}],nm:{dl:5.8,amp:4,cv:41,f:56},sim:{dl:4.2,amp:12,cv:47},sw:5,
   pe:'Useful in polyneuropathy and tarsal tunnel syndrome. The popliteal amplitude is normally somewhat lower than the ankle amplitude.'},
  {id:'meds',n:'Median sensory',k:'s',v:'f',rec:'Digit 2',rs:'D2',path:()=>[at('fa',.6,3),at('fa',1,3),HAND.palm,HAND.f[0][1]],rp:null,ring:0,
-  sites:[{n:'Wrist',p:()=>at('fa',.72,3),d:130}],nm:{pl:3.5,amp:20,cv:50},sim:{amp:40,cv:58},sw:1,
+  sites:[{n:'Wrist',p:()=>at('fa',.66,3),d:140}],nm:{pl:3.5,amp:20,cv:50},sim:{amp:40,cv:58},sw:1,
   pe:'Sensory responses fall early in axonal neuropathy but are spared in radiculopathy, because the lesion is proximal to the dorsal root ganglion.'},
  {id:'ulns',n:'Ulnar sensory',k:'s',v:'f',rec:'Digit 5',rs:'D5',path:()=>[at('fa',.6,10),at('fa',1,10),hp(30,-8),HAND.f[3][1]],rp:null,ring:3,
-  sites:[{n:'Wrist',p:()=>at('fa',.76,11),d:110}],nm:{pl:3.1,amp:17,cv:50},sim:{amp:32,cv:58},sw:1,
+  sites:[{n:'Wrist',p:()=>at('fa',.66,11),d:140}],nm:{pl:3.1,amp:17,cv:50},sim:{amp:32,cv:58},sw:1,
   pe:'An abnormal ulnar response with a normal median response points to an ulnar lesion or lower trunk plexopathy rather than C8 radiculopathy.'},
  {id:'rads',n:'Radial sensory',k:'s',v:'b',rec:'Snuffbox',rs:'Snuffbox',path:()=>[at('fa',.45,-9),at('fa',1,-9)],rp:()=>at('fa',1,-9),
   sites:[{n:'Forearm',p:()=>at('fa',.65,-10),d:100}],nm:{pl:2.9,amp:15,cv:50},sim:{amp:35,cv:60},sw:1,
@@ -268,22 +290,49 @@ const STUD=[
   pe:'Separates L5 radiculopathy (normal) from peroneal neuropathy or lumbosacral plexopathy (often abnormal).'}
 ];
 const SI=Object.fromEntries(STUD.map(x=>[x.id,x]));
-const REFX={m:[['Peroneal','Tibialis anterior','≤ 6.7 ms','≥ 3.0 mV','≥ 44 m/s','—']],s:[['Lateral antebrachial cutaneous','Lateral forearm','12 cm','≤ 3.0 ms','≥ 10 µV','≥ 55 m/s'],['Medial antebrachial cutaneous','Medial forearm','12 cm','≤ 3.2 ms','≥ 5 µV','≥ 50 m/s']]};
 
 /* ---------- waveform shapes ---------- */
 const a2=(t,tau)=>t<=0?0:(t/tau)**2*Math.exp(2*(1-t/tau));
 const shape=(k,t,tau)=>k==='m'?a2(t,tau)-.5*a2(t-tau*1.5,tau*1.6):a2(t,tau)-.7*a2(t-tau*1.5,tau*1.1);
+/* ---------- patient and AANEM reference limits ---------- */
+const P={age:45,sex:'F',ft:5,in:6,lb:150};
+try{const d=JSON.parse(localStorage.getItem('emgsim-patient')||'{}');for(const k in P)if(k in d)P[k]=d[k]}catch(e){}
+const hIn=()=>P.ft*12+ +P.in,hcm=()=>hIn()*2.54,bmi=()=>P.lb*703/hIn()**2;
+const ftin=i=>`${Math.floor(i/12)}′${Math.round(i%12)}″`;
+const pdesc=()=>`${P.age}-year-old ${P.sex==='M'?'man':'woman'}, ${ftin(hIn())}, BMI ${f1(bmi())}`;
+/* AANEM Normative Data Task Force chart (Chen et al., Muscle Nerve 2016;54:371-377). ps:1 = study not in that chart, Preston & Shapiro values. */
+function NM(id){const a=Math.min(79,Math.max(19,P.age)),h=hIn(),b=bmi(),m=P.sex==='M',lo=h<67;
+  return({
+    medm:{dl:a<50?(m?4.6:4.4):(m?4.7:4.4),amp:a<40?5.9:a<60?4.2:3.8,cvs:[a<40?(m?49:53):(m?47:51)],f:31},
+    ulnm:{dl:3.7,amp:7.9,cvs:[52,43],f:32},
+    radm:{dl:2.9,amp:2,cvs:[49,49],ps:1},
+    perm:{dl:6.5,amp:a<40?2.6:1.1,cvs:[a<40?(lo?43:37):(lo?39:36),42],f:56,ad:[32,25]},
+    tibm:{dl:6.1,amp:a<30?5.8:a<60?5.3:1.1,cvs:[(a<50?[44,42,37]:[40,37,34])[h<63?0:h<67?1:2]],f:56,ad:[71]},
+    meds:{on:3.3,pl:4,op:a<50?(b<24?17:11):(b<24?9:7),pp:a<50?(b<24?19:13):(b<24?15:8),cv:50},
+    ulns:{on:3.1,pl:4,op:a<50?(b<24?14:11):(b<24?10:5),pp:a<50?(b<24?13:8):(b<24?13:4),cv:50},
+    rads:{on:2.2,pl:2.8,op:7,pp:11,cv:50},
+    sur:{on:3.6,pl:4.5,op:4,pp:4,cv:40},
+    spr:{pl:4.4,op:6,cv:40,ps:1}
+  })[id]}
 function runStudy(s){
-  const r=[];
+  const r=[],L=NM(s.id),age=P.age,lower=!!s.lo,fem=P.sex==='F';
   if(s.k==='m'){
-    let lat=s.sim.dl+rnd(-.25,.25),amp=s.sim.amp*rnd(.88,1.12),tau=s.lo?2.8:2.2,cvb=s.sim.cv+rnd(-2.5,2.5);
-    s.sites.forEach((x,i)=>{let cv=null;if(i){cv=cvb+rnd(-2,2)-(x.slow||0);lat+=x.d/cv;amp*=rnd(.9,.97);tau*=1.06}r.push({lat,amp,tau})});
+    let lat=Math.min(s.sim.dl+rnd(-.25,.25)+.004*(age-30),L.dl-.4),amp=Math.max(s.sim.amp*rnd(.88,1.12)*Math.min(1.1,Math.max(.7,1-.006*(age-30))),L.amp*1.4),tau=lower?2.8:2.2;
+    const cvb=s.sim.cv+rnd(-2.5,2.5)-.08*Math.max(0,age-30)+(fem&&!lower?1.5:0)-(lower?.15*(hcm()-170):0);
+    s.sites.forEach((x,i)=>{if(i){const cv=Math.max(cvb+rnd(-2,2)-(x.slow||0),L.cvs[i-1]+2.5);lat+=x.d/cv;amp*=rnd(.91,.97);tau*=1.06}r.push({lat,amp,tau})});
   }else{
-    const cv=s.sim.cv+rnd(-3,3);r.push({lat:s.sites[0].d/cv,amp:s.sim.amp*rnd(.85,1.15),tau:s.lo?.8:.7});
+    const d=s.sites[0].d;
+    let cv=s.sim.cv+rnd(-3,3)-.08*Math.max(0,age-30)+(fem?1:0)-(lower?.1*(hcm()-170):0);
+    cv=Math.max(cv,L.cv+3,L.on?d/(L.on-.3):0,d/(L.pl-1));
+    const amp=s.sim.amp*rnd(.85,1.15)*Math.min(1.15,Math.max(.45,1-.012*(age-30)))*(fem?1.12:1)*(bmi()>=24?.85:1);
+    r.push({lat:d/cv,amp:Math.max(amp,L.op*1.4),tau:lower?.8:.7});
   }
-  r.forEach(o=>{let best=0,bt=0;for(let t=0;t<30;t+=.005){const y=shape(s.k,t,o.tau);if(y>best){best=y;bt=t}}o.norm=best;o.pk=o.lat+bt});
+  r.forEach(o=>{let best=0,bt=0,mn=0;for(let t=0;t<30;t+=.005){const y=shape(s.k,t,o.tau);if(y>best){best=y;bt=t}if(y<mn)mn=y}
+    o.norm=best;o.pk=o.lat+bt;const ratio=(best-mn)/best;
+    if(s.k==='s'&&L.pp&&o.amp*ratio<L.pp*1.4)o.amp=L.pp*1.4/ratio;o.pp=o.amp*ratio});
   return r;
 }
+const rerun=()=>STUD.forEach(s=>{ncs.res[s.id]=runStudy(s)});
 
 /* ---------- EMG signal ---------- */
 const SR=16000;
@@ -390,13 +439,24 @@ function pickStudy(id){S.sid=id;const s=SI[id];S.view=s.v;syncView();drawBody();
 
 /* ---------- controls & info ---------- */
 const ctl=$('#ctl'),info=$('#info');
+const PRE=[['Woman, 28',{age:28,sex:'F',ft:5,in:5,lb:130}],['Man, 45',{age:45,sex:'M',ft:5,in:10,lb:185}],['Woman, 70',{age:70,sex:'F',ft:5,in:3,lb:160}],['Tall man, 72',{age:72,sex:'M',ft:6,in:2,lb:200}]];
+function patChanged(){try{localStorage.setItem('emgsim-patient',JSON.stringify(P))}catch(e){}rerun();renderInfo();dirty=true;const pb=$('#pb');if(pb)pb.textContent=`BMI ${f1(bmi())}`;snap()}
+ctl.addEventListener('input',e=>{const t=e.target,v=Math.round(+t.value);if(!t.id||!/^p[afiw]$/.test(t.id)||!isFinite(v)||t.value==='')return;
+  const lim={pa:[18,95,'age'],pf:[4,7,'ft'],pi:[0,11,'in'],pw:[70,500,'lb']}[t.id];if(v<lim[0]||v>lim[1])return;P[lim[2]]=v;patChanged()});
 function renderCtl(){
   if(S.mode==='emg'){
     ctl.innerHTML=`<div class="row"><button class="btn" id="ins">Move needle</button><div class="seg" role="group" aria-label="Effort">${ACT.map(([k,n])=>`<button data-a="${k}" aria-pressed="${emg.st===k}">${n}</button>`).join('')}</div><button class="btn" id="snd" aria-pressed="${sound}">${sound?'Sound on':'Sound off'}</button></div>`;
   }else{
     const g=k=>STUD.filter(s=>s.k===k).map(s=>`<button data-s="${s.id}" aria-pressed="${S.sid===s.id}">${s.n.replace(/ (motor|sensory)$/,'')}</button>`).join('');
     const s=SI[S.sid];
-    ctl.innerHTML=`<div class="row"><span class="lbl">Motor</span><div class="seg">${g('m')}</div></div><div class="row"><span class="lbl">Sensory</span><div class="seg">${g('s')}</div></div>
+    ctl.innerHTML=`<div class="row pat"><span class="lbl">Patient</span>
+        <label>Age <input id="pa" type="number" inputmode="numeric" min="18" max="95" value="${P.age}"></label>
+        <div class="seg" role="group" aria-label="Sex">${[['F','Female'],['M','Male']].map(([k,n])=>`<button data-x="${k}" aria-pressed="${P.sex===k}">${n}</button>`).join('')}</div>
+        <label>Height <input id="pf" type="number" inputmode="numeric" min="4" max="7" value="${P.ft}"> ft <input id="pi" type="number" inputmode="numeric" min="0" max="11" value="${P.in}"> in</label>
+        <label>Weight <input id="pw" type="number" inputmode="numeric" min="70" max="500" value="${P.lb}"> lb</label>
+        <span class="small" id="pb">BMI ${f1(bmi())}</span></div>
+      <div class="row"><span class="lbl"></span><div class="chips">${PRE.map((x,i)=>`<button data-p="${i}">${x[0]}</button>`).join('')}</div></div>
+      <div class="row"><span class="lbl">Motor</span><div class="seg">${g('m')}</div></div><div class="row"><span class="lbl">Sensory</span><div class="seg">${g('s')}</div></div>
       <div class="row"><span class="lbl">Stimulate</span>${s.sites.map((x,i)=>`<button class="btn" data-i="${i}">S${i+1} ${x.n}</button>`).join('')}${s.sites.length>1?'<button class="btn" id="all">All sites</button>':''}<button class="btn" id="clr">Clear</button></div>`;
   }
 }
@@ -406,6 +466,8 @@ ctl.addEventListener('click',e=>{
   if(b.dataset.a){setAct(b.dataset.a);return}
   if(b.id==='snd'){sound=!sound;if(sound&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){sound=false}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});playAudio();renderCtl();return}
   if(b.dataset.s){pickStudy(b.dataset.s);return}
+  if(b.dataset.x){P.sex=b.dataset.x;renderCtl();patChanged();return}
+  if(b.dataset.p){Object.assign(P,PRE[+b.dataset.p][1]);renderCtl();patChanged();return}
   if(b.dataset.i){stim(+b.dataset.i);return}
   if(b.id==='all'){SI[S.sid].sites.forEach((x,i)=>ncs.tr[S.sid].add(i));dirty=true;renderInfo();return}
   if(b.id==='clr'){ncs.tr[S.sid].clear();dirty=true;renderInfo()}
@@ -432,19 +494,32 @@ function renderInfo(){
       ${same.length?`<h3>Also ${x.pr.join('/')}</h3><div class="chips">${same.map(o=>`<button data-m="${o.id}">${o.n}</button>`).join('')}</div>`:''}
       ${nerve.length?`<h3>Also ${x.nv.replace(/ \(.*\)/,'')}</h3><div class="chips">${nerve.map(o=>`<button data-m="${o.id}">${o.n}</button>`).join('')}</div>`:''}`;
   }else{
-    const s=SI[S.sid],R=ncs.res[s.id],tr=ncs.tr[s.id],nm=s.nm,mo=s.k==='m';
+    const s=SI[S.sid],R=ncs.res[s.id],tr=ncs.tr[s.id],L=NM(s.id),mo=s.k==='m';
     const td=(v,bad)=>`<td${bad?' class="bad"':''}>${v}</td>`;
-    let rows='';
-    if(mo){rows=s.sites.map((x,i)=>{const on=tr.has(i),o=R[i];let cv='',seg=i?`${s.sites[i-1].n} to ${x.n}`:`${x.n} to ${s.rs}`,bad=false;
-      if(i&&on&&tr.has(i-1)){const c=x.d/(o.lat-R[i-1].lat);bad=c<nm.cv;cv=Math.round(c)}
-      return `<tr><td>S${i+1} ${x.n}</td>${td(on?f1(o.lat):'—',on&&!i&&o.lat>nm.dl)}${td(on?f1(o.amp):'—',on&&o.amp<nm.amp)}<td>${seg}</td><td>${x.d}</td>${td(i?(cv===''?'—':cv):'',bad)}</tr>`}).join('')}
-    else{const o=R[0],on=tr.has(0),cv=s.sites[0].d/o.lat;rows=`<tr><td>S1 ${s.sites[0].n}</td><td>${on?f1(o.lat):'—'}</td>${td(on?f1(o.pk):'—',on&&o.pk>nm.pl)}${td(on?Math.round(o.amp):'—',on&&o.amp<nm.amp)}<td>${s.sites[0].d}</td>${td(on?Math.round(cv):'—',on&&cv<nm.cv)}</tr>`}
-    const head=mo?'<th>Site</th><th>Latency (ms)</th><th>Amplitude (mV)</th><th>Segment</th><th>Distance (mm)</th><th>Velocity (m/s)</th>':'<th>Site</th><th>Onset (ms)</th><th>Peak (ms)</th><th>Amplitude (µV)</th><th>Distance (mm)</th><th>Velocity (m/s)</th>';
-    const norms=mo?[`Distal latency ≤ ${nm.dl} ms`,`Amplitude ≥ ${f1(nm.amp)} mV`,`Velocity ≥ ${nm.cv} m/s`].concat(nm.f?[`F-wave ≤ ${nm.f} ms`]:[]):[`Peak latency ≤ ${nm.pl} ms`,`Amplitude ≥ ${nm.amp} µV`,`Velocity ≥ ${nm.cv} m/s`];
+    let rows='',chips=[];
+    if(mo){
+      rows=s.sites.map((x,i)=>{const on=tr.has(i),o=R[i];let cv='',seg=i?`${s.sites[i-1].n} to ${x.n}`:`${x.n} to ${s.rs}`,bad=false,drop='';
+        if(i&&on&&tr.has(i-1)){const c=x.d/(o.lat-R[i-1].lat);bad=c<L.cvs[i-1];cv=Math.round(c);drop=Math.round((1-o.amp/R[i-1].amp)*100)}
+        const dbad=L.ad&&drop!==''&&L.ad[i-1]!=null&&drop>L.ad[i-1];
+        return `<tr><td>S${i+1} ${x.n}</td>${td(on?f1(o.lat):'—',on&&!i&&o.lat>L.dl)}${td(on?f1(o.amp)+(drop!==''?` (−${drop}%)`:''):'—',(on&&!i&&o.amp<L.amp)||dbad)}<td>${seg}</td><td>${x.d}</td>${td(i?(cv===''?'—':cv):'',bad)}</tr>`}).join('');
+      chips=[[`Distal latency ≤ ${L.dl} ms`],[`Distal amplitude ≥ ${f1(L.amp)} mV`]]
+        .concat(s.sites.slice(1).map((x,i)=>[`${s.sites[i].n} to ${x.n.toLowerCase()} ≥ ${L.cvs[i]} m/s`]));
+      if(s.id==='ulnm')chips.push(['Across-elbow slowing under 15 m/s or 23%']);
+      if(L.ad)L.ad.forEach((d,i)=>chips.push([`Amplitude drop ${s.sites[i].n.toLowerCase()} to ${s.sites[i+1].n.toLowerCase()} ≤ ${d}%`]));
+      if(L.f)chips.push([`F-wave ≤ ${L.f} ms`,1]);
+    }else{
+      const o=R[0],on=tr.has(0),cv=s.sites[0].d/o.lat;
+      rows=`<tr><td>S1 ${s.sites[0].n}</td>${td(on?f1(o.lat):'—',on&&L.on&&o.lat>L.on)}${td(on?f1(o.pk):'—',on&&o.pk>L.pl)}${td(on?Math.round(o.amp):'—',on&&o.amp<L.op)}${td(on?Math.round(o.pp):'—',on&&L.pp&&o.pp<L.pp)}<td>${s.sites[0].d}</td>${td(on?Math.round(cv):'—',on&&cv<L.cv)}</tr>`;
+      chips=(L.on?[[`Onset latency ≤ ${f1(L.on)} ms`]]:[]).concat([[`Peak latency ≤ ${f1(L.pl)} ms`],[`Amplitude, onset to peak ≥ ${L.op} µV`]],L.pp?[[`Amplitude, peak to peak ≥ ${L.pp} µV`]]:[],[[`Velocity ≥ ${L.cv} m/s`,1]]);
+    }
+    const head=mo?'<th>Site</th><th>Latency (ms)</th><th>Amplitude (mV)</th><th>Segment</th><th>Distance (mm)</th><th>Velocity (m/s)</th>':'<th>Site</th><th>Onset (ms)</th><th>Peak (ms)</th><th>Amp, onset–peak (µV)</th><th>Amp, peak–peak (µV)</th><th>Distance (mm)</th><th>Velocity (m/s)</th>';
+    const clamp=P.age<19||P.age>79?' The tables cover ages 19 to 79, so the nearest age band is used.':'';
+    const src=L.ps?'This study is not in the AANEM chart, so these are Preston &amp; Shapiro values that do not change with age, sex or size.':`Limits from the AANEM reference chart for this patient.${chips.some(c=>c[1])?' * Preston &amp; Shapiro value, not in the AANEM chart.':''}${clamp}`;
     const any=tr.size>0;
-    info.innerHTML=`<p class="k">Right side · recording ${s.rec}${mo?'':' (antidromic)'}</p><h2>${s.n}</h2>
+    info.innerHTML=`<p class="k">Right side · recording ${s.rec}${mo?'':' (antidromic)'} · ${pdesc()}</p><h2>${s.n}</h2>
       <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="norm">${norms.map(n=>`<span>${n}</span>`).join('')}</div>
+      <div class="norm">${chips.map(c=>`<span>${c[0]}${c[1]&&!L.ps?' *':''}</span>`).join('')}</div>
+      <p class="ok">${src}</p>
       <p class="ok">${any?'All recorded values fall within normal limits.':'Tap an orange stimulation point on the figure, or use the buttons above.'}</p>
       <p class="pearl">${s.pe}</p>`;
   }
@@ -514,12 +589,6 @@ $('#t-emg').onclick=()=>setMode('emg');$('#t-ncs').onclick=()=>setMode('ncs');
 $('#v-f').onclick=()=>{S.view='f';syncView();drawBody();snap()};$('#v-b').onclick=()=>{S.view='b';syncView();drawBody();snap()};
 $('#ml').innerHTML=M.map(x=>`<option value="${x.n}"></option>`).join('');
 $('#q').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase(),x=M.find(o=>o.n.toLowerCase()===v)||M.find(o=>o.n.toLowerCase().includes(v));if(x){pick(x.id,S.side);e.target.value=''}});
-
-/* ---------- normal value tables ---------- */
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const trow=a=>`<tr>${a.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`;
-$('#tm tbody').innerHTML=STUD.filter(s=>s.k==='m').map(s=>trow([s.n.replace(' motor',''),s.rec,`≤ ${s.nm.dl} ms`,`≥ ${f1(s.nm.amp)} mV`,`≥ ${s.nm.cv} m/s`,s.nm.f?`≤ ${s.nm.f} ms`:'—'])).join('')+REFX.m.map(trow).join('');
-$('#ts tbody').innerHTML=STUD.filter(s=>s.k==='s').map(s=>trow([s.n.replace(' sensory',''),s.rec,`${s.sites[0].d/10} cm`,`≤ ${s.nm.pl} ms`,`≥ ${s.nm.amp} µV`,`≥ ${s.nm.cv} m/s`])).join('')+REFX.s.map(trow).join('');
 
 /* ---------- boot ---------- */
 function snap(){}
