@@ -14,7 +14,7 @@ An interactive, single-page training simulator for electrodiagnostic medicine.
 - Motor: median, ulnar, radial, peroneal, tibial
 - Sensory (antidromic): median, ulnar, radial, sural, superficial peroneal
 - Tap stimulation sites to record waveforms; latency, amplitude, distance and conduction velocity are calculated and checked against normal values
-- A patient panel (age, sex, height, weight, presets) is shared by both modes. In needle EMG, age scales motor unit amplitude and duration; in nerve conduction, normal limits follow the matching age, sex, height and BMI rows of the AANEM reference chart
+- A patient panel (age, sex, height, weight) is shared by both modes. In needle EMG, age scales motor unit amplitude and duration; in nerve conduction, normal limits follow the matching age, sex, height and BMI rows of the AANEM reference chart
 
 **Reference**
 - Adult normal values for motor and sensory conduction (AANEM, stratified by age, sex, height and BMI) and for needle EMG
