@@ -61,18 +61,14 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:1
 #cv{display:block;width:100%;height:clamp(220px,32vw,330px)}
 .ctl{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pband{padding-block:12px 0}
-.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px clamp(16px,2.4vw,28px);display:grid;gap:14px}
-.phd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.phd h2{font-size:24px;margin:0}.psum{margin:0;color:var(--mut)}
-.pfields{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end}
-.fld{display:flex;flex-direction:column;gap:4px}.fld>span:first-child{font-size:13px;color:var(--mut)}
-.iw{display:inline-flex;align-items:center;gap:6px}.iw em{font-style:normal;color:var(--mut);font-size:14px}
-.pcard input{width:72px;flex:none;padding:0 10px}
-.bmi{font-size:24px;line-height:44px;font-variant-numeric:tabular-nums}
-.pre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.pre>span{font-size:13px;color:var(--mut)}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.pcard .small{margin:0}
-.pcard .seg{padding:2px}.pcard .seg button{min-height:40px}
+.pband{padding-block:10px 0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.pcard h2{font-size:18px;margin:0}
+.pcard label,.pcard .fld{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.pcard input,.pcard select{width:58px;min-height:40px;flex:none;padding:0 8px;font-size:16px}
+.pcard select{width:auto;max-width:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.pcard .seg{padding:2px}.pcard .seg button{min-height:36px;padding:0 12px;font-size:14px}
+.pcard b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
 .row .lbl{font-size:14px;color:var(--mut);width:70px}
 .info{margin-top:22px}
 .k{margin:0 0 4px;color:var(--mut);font-size:14px}
@@ -566,28 +562,24 @@ function patChanged(){markRef();try{localStorage.setItem('emgsim-patient',JSON.s
   if(S.mode==='emg'&&S.mid)setAct(emg.st==='ins'?'rest':emg.st);renderInfo();dirty=true;updPat();snap()}
 const pcard=$('#pcard');
 function renderPat(){
-  pcard.innerHTML=`<div class="phd"><h2 id="ph">Patient</h2><p class="psum" id="psum"></p></div>
-    <div class="pfields">
-      <label class="fld"><span>Age</span><span class="iw"><input id="pa" type="number" inputmode="numeric" min="18" max="95" value="${P.age}"><em>years</em></span></label>
-      <div class="fld"><span>Sex</span><div class="seg" role="group" aria-label="Sex">${[['F','Female'],['M','Male']].map(([k,n])=>`<button data-x="${k}" aria-pressed="${P.sex===k}">${n}</button>`).join('')}</div></div>
-      <div class="fld"><span>Height</span><span class="iw"><input id="pf" type="number" inputmode="numeric" min="4" max="7" value="${P.ft}" aria-label="Height, feet"><em>ft</em><input id="pi" type="number" inputmode="numeric" min="0" max="11" value="${P.in}" aria-label="Height, inches"><em>in</em></span></div>
-      <label class="fld"><span>Weight</span><span class="iw"><input id="pw" type="number" inputmode="numeric" min="70" max="500" value="${P.lb}"><em>lb</em></span></label>
-      <div class="fld"><span>BMI</span><b class="bmi" id="pb"></b></div>
-    </div>
-    <div class="pre"><span>Presets</span><div class="chips">${PRE.map((x,i)=>`<button data-p="${i}">${x[0]}</button>`).join('')}</div></div>
-    <p class="small" id="pnote"></p>`;
+  pcard.innerHTML=`<h2 id="ph">Patient</h2>
+    <label>Age <input id="pa" type="number" inputmode="numeric" min="18" max="95" value="${P.age}"></label>
+    <div class="seg" role="group" aria-label="Sex">${[['F','Female'],['M','Male']].map(([k,n])=>`<button data-x="${k}" aria-pressed="${P.sex===k}">${n}</button>`).join('')}</div>
+    <span class="fld">Height <input id="pf" type="number" inputmode="numeric" min="4" max="7" value="${P.ft}" aria-label="Height, feet">ft <input id="pi" type="number" inputmode="numeric" min="0" max="11" value="${P.in}" aria-label="Height, inches">in</span>
+    <label>Weight <input id="pw" type="number" inputmode="numeric" min="70" max="500" value="${P.lb}">lb</label>
+    <span class="fld">BMI <b id="pb"></b></span>
+    <select id="pp" aria-label="Preset patient"><option value="">Presets</option>${PRE.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select>`;
   updPat()}
 function updPat(){
-  if(!$('#psum'))return;
-  $('#psum').textContent=`${P.age}-year-old ${P.sex==='M'?'man':'woman'} · ${ftin(hIn())} · ${P.lb} lb`;
-  $('#pb').textContent=f1(bmi());
-  pcard.querySelectorAll('button[data-p]').forEach(b=>{const q=PRE[+b.dataset.p][1];b.setAttribute('aria-pressed',Object.keys(q).every(k=>P[k]===q[k]))});
-  $('#pnote').textContent=S.mode==='emg'?'Needle EMG uses age: motor unit amplitude and duration grow with age. Sex, height and weight change the nerve conduction limits.':'Nerve conduction limits follow the AANEM rows for this age, sex, height and BMI.'}
+  const pb=$('#pb');if(!pb)return;pb.textContent=f1(bmi());
+  const i=PRE.findIndex(x=>Object.keys(x[1]).every(k=>P[k]===x[1][k]));$('#pp').value=i<0?'':String(i);
+  pcard.title=S.mode==='emg'?'Needle EMG uses age. Sex, height and weight change the nerve conduction limits.':'Nerve conduction limits follow the AANEM rows for this age, sex, height and BMI.'}
+pcard.addEventListener('change',e=>{if(e.target.id==='pp'&&e.target.value!==''){Object.assign(P,PRE[+e.target.value][1]);renderPat();patChanged()}});
 pcard.addEventListener('input',e=>{const t=e.target,v=Math.round(+t.value);if(!t.id||!/^p[afiw]$/.test(t.id)||!isFinite(v)||t.value==='')return;
   const lim={pa:[18,95,'age'],pf:[4,7,'ft'],pi:[0,11,'in'],pw:[70,500,'lb']}[t.id];if(v<lim[0]||v>lim[1])return;P[lim[2]]=v;patChanged()});
 pcard.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x){P.sex=b.dataset.x;renderPat();patChanged()}
-  else if(b.dataset.p){Object.assign(P,PRE[+b.dataset.p][1]);renderPat();patChanged()}});
+});
 const muA=x=>{const k=Math.max(-.08,Math.min(.2,.004*(P.age-30)));return{...x,amp:x.amp*(1+k*.5),dur:Math.round(x.dur*(1+k)*10)/10}};
 function renderCtl(){
   if(S.mode==='emg'){
