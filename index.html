@@ -94,8 +94,21 @@ td.bad{color:var(--acc2);font-weight:700}
 .ok{color:var(--mut);font-size:14px;margin-top:8px}
 .ref{background:var(--card)}
 .ref h2{margin-bottom:6px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:20px}
-@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:24px 36px;align-items:start}
+h4{font-size:17px;margin:0 0 8px}h4 span,.h3n{font-weight:400;color:var(--mut);font-size:15px}
+table.rf{min-width:430px;background:var(--bg);border-radius:10px;overflow:hidden}
+table.rf th,table.rf td{text-align:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.rf th{background:var(--chip);color:var(--ink);font-weight:600;font-size:13px;line-height:1.3;vertical-align:bottom}
+table.rf thead tr:first-child th[colspan]{border-bottom:1px solid var(--mut)}
+table.rf th:first-child,table.rf td:first-child{text-align:start;font-weight:600;white-space:nowrap}
+table.rf tr.c td:first-child{text-align:center;font-weight:400;white-space:normal}
+table.rf td[rowspan]{vertical-align:middle;background:var(--bg)}
+table.rf tr.all td{color:var(--mut);border-top:2px solid var(--line)}
+table.rf tr.cur td:not([rowspan]){background:light-dark(#ffe3d3,#3b2519)}
+table.rf td.hit{color:var(--acc2);font-weight:700}
+table.rf tr.cur td.dim{color:var(--mut)}
+.legend{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 0 0}
+.legend .sw{width:22px;height:14px;border-radius:3px;background:light-dark(#ffe3d3,#3b2519);flex:none}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:22px;background:var(--line);border-radius:12px;overflow:hidden}
 .big div{background:var(--card);padding:14px}
 .big b{display:block;font-size:24px;line-height:1.15;color:var(--acc2)}
@@ -150,38 +163,128 @@ footer p{max-width:1240px;margin:0 auto}
 <section class="band ref" id="normals">
   <div class="wrap">
     <h2>Adult normal values</h2>
-    <p class="small">From the AANEM Normative Data Task Force chart (Chen et al., Muscle &amp; Nerve 2016;54:371–377). Latency limits are the 97th percentile, motor amplitude and velocity limits the 3rd percentile, and sensory amplitude limits the mean minus 2 SD. Motor studies record 8 cm from the distal stimulation site; median and ulnar sensory studies use 14 cm. Keep the arms above 32 °C and the legs above 31 °C. The simulator applies the row that matches the patient you set; each laboratory should still use its own normals.</p>
-    <div class="cols">
-      <div>
-        <h3>Motor conduction</h3>
-        <div class="scroll"><table class="stack"><thead><tr><th>Nerve</th><th>Distal latency</th><th>Amplitude</th><th>Velocity</th></tr></thead><tbody>
-          <tr><td>Median (APB)</td><td>All ≤ 4.5 ms<br>19–49: M ≤ 4.6, F ≤ 4.4<br>50–79: M ≤ 4.7, F ≤ 4.4</td><td>All ≥ 4.1 mV<br>19–39: ≥ 5.9<br>40–59: ≥ 4.2<br>60–79: ≥ 3.8</td><td>All ≥ 49 m/s<br>19–39: M ≥ 49, F ≥ 53<br>40–79: M ≥ 47, F ≥ 51</td></tr>
-          <tr><td>Ulnar (ADM)</td><td>≤ 3.7 ms</td><td>≥ 7.9 mV</td><td>Below elbow ≥ 52 m/s<br>Across elbow ≥ 43<br>Above elbow ≥ 50</td></tr>
-          <tr><td>Peroneal (EDB)</td><td>≤ 6.5 ms</td><td>All ≥ 1.3 mV<br>19–39: ≥ 2.6<br>40–79: ≥ 1.1</td><td>Ankle to fibular head, all ≥ 38 m/s<br>19–39: under 5′7″ ≥ 43, taller ≥ 37<br>40–79: under 5′7″ ≥ 39, taller ≥ 36<br>Across fibular head ≥ 42</td></tr>
-          <tr><td>Tibial (AH)</td><td>≤ 6.1 ms</td><td>All ≥ 4.4 mV<br>19–29: ≥ 5.8<br>30–59: ≥ 5.3<br>60–79: ≥ 1.1 (as printed)</td><td>All ≥ 39 m/s<br>19–49: under 5′3″ ≥ 44, 5′3″–5′7″ ≥ 42, 5′7″ and over ≥ 37<br>50–79: under 5′3″ ≥ 40, 5′3″–5′7″ ≥ 37, 5′7″ and over ≥ 34</td></tr>
+    <p class="small">From the AANEM Normative Data Task Force chart (Chen et al., Muscle &amp; Nerve 2016;54:371–377). Latency limits are the 97th percentile, motor amplitude and velocity limits the 3rd percentile, and sensory amplitude limits the mean minus 2 SD. Motor studies record 8 cm from the distal stimulation site. Keep the arms above 32 °C and the legs above 31 °C. Each laboratory should still use its own normals.</p>
+    <p class="legend"><span class="sw"></span><span id="refcur">Shaded rows match the current patient.</span></p>
+
+    <h3>Motor conduction</h3>
+    <div class="rgrid">
+      <div><h4>Median <span>· recording APB</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Age</th><th colspan="2">Distal latency (ms, max)</th><th rowspan="2">Amplitude (mV, min)</th><th colspan="2">Velocity (m/s, min)</th></tr>
+          <tr><th>Male</th><th>Female</th><th>Male</th><th>Female</th></tr></thead><tbody>
+          <tr data-a="19-39"><td>19–39</td><td data-c="M">4.6</td><td data-c="F">4.4</td><td>5.9</td><td data-c="M">49</td><td data-c="F">53</td></tr>
+          <tr data-a="40-49"><td>40–49</td><td data-c="M">4.6</td><td data-c="F">4.4</td><td>4.2</td><td data-c="M">47</td><td data-c="F">51</td></tr>
+          <tr data-a="50-59"><td>50–59</td><td data-c="M">4.7</td><td data-c="F">4.4</td><td>4.2</td><td data-c="M">47</td><td data-c="F">51</td></tr>
+          <tr data-a="60-79"><td>60–79</td><td data-c="M">4.7</td><td data-c="F">4.4</td><td>3.8</td><td data-c="M">47</td><td data-c="F">51</td></tr>
+          <tr class="all"><td>All ages</td><td colspan="2">4.5</td><td>4.1</td><td colspan="2">49</td></tr>
+        </tbody></table></div></div>
+
+      <div><h4>Ulnar <span>· recording ADM</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Age</th><th rowspan="2">Distal latency (ms, max)</th><th rowspan="2">Amplitude (mV, min)</th><th colspan="3">Velocity (m/s, min)</th></tr>
+          <tr><th>Below elbow</th><th>Across elbow</th><th>Above elbow</th></tr></thead><tbody>
+          <tr><td>All ages</td><td>3.7</td><td>7.9</td><td>52</td><td>43</td><td>50</td></tr>
+        </tbody></table></div></div>
+
+      <div><h4>Peroneal (fibular) <span>· recording EDB</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Age</th><th rowspan="2">Distal latency (ms, max)</th><th rowspan="2">Amplitude (mV, min)</th><th colspan="2">Velocity, ankle to fibular head (m/s, min)</th><th rowspan="2">Velocity across fibular head (m/s, min)</th></tr>
+          <tr><th>Under 5′7″</th><th>5′7″ and over</th></tr></thead><tbody>
+          <tr data-a="19-39"><td>19–39</td><td>6.5</td><td>2.6</td><td data-c="p0">43</td><td data-c="p1">37</td><td>42</td></tr>
+          <tr data-a="40-79"><td>40–79</td><td>6.5</td><td>1.1</td><td data-c="p0">39</td><td data-c="p1">36</td><td>42</td></tr>
+          <tr class="all"><td>All ages</td><td>6.5</td><td>1.3</td><td colspan="2">38</td><td>42</td></tr>
+        </tbody></table></div></div>
+
+      <div><h4>Tibial <span>· recording AH</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Age</th><th rowspan="2">Distal latency (ms, max)</th><th rowspan="2">Amplitude (mV, min)</th><th colspan="3">Velocity (m/s, min)</th></tr>
+          <tr><th>Under 5′3″</th><th>5′3″ to 5′6″</th><th>5′7″ and over</th></tr></thead><tbody>
+          <tr data-a="19-29"><td>19–29</td><td>6.1</td><td>5.8</td><td data-c="t0">44</td><td data-c="t1">42</td><td data-c="t2">37</td></tr>
+          <tr data-a="30-49"><td>30–49</td><td>6.1</td><td>5.3</td><td data-c="t0">44</td><td data-c="t1">42</td><td data-c="t2">37</td></tr>
+          <tr data-a="50-59"><td>50–59</td><td>6.1</td><td>5.3</td><td data-c="t0">40</td><td data-c="t1">37</td><td data-c="t2">34</td></tr>
+          <tr data-a="60-79"><td>60–79</td><td>6.1</td><td>1.1*</td><td data-c="t0">40</td><td data-c="t1">37</td><td data-c="t2">34</td></tr>
+          <tr class="all"><td>All ages</td><td>6.1</td><td>4.4</td><td colspan="3">39</td></tr>
         </tbody></table></div>
-        <p class="small">Acceptable drops: ulnar across the elbow, slowing under 15 m/s or 23%. Peroneal amplitude, 32% ankle to below fibular head and 25% across it (velocity 6 m/s or 12%). Tibial amplitude, 71% (10.3 mV) ankle to knee.</p>
-      </div>
-      <div>
-        <h3>Sensory conduction (antidromic)</h3>
-        <div class="scroll"><table class="stack"><thead><tr><th>Nerve</th><th>Onset / peak latency</th><th>Amplitude, onset–peak</th><th>Amplitude, peak–peak</th></tr></thead><tbody>
-          <tr><td>Median, digit 2 (wrist 14 cm)</td><td>≤ 3.3 / 4.0 ms<br>Palm 7 cm: ≤ 1.6 / 2.3</td><td>All ≥ 11 µV<br>19–49: BMI under 24 ≥ 17, 24+ ≥ 11<br>50–79: BMI under 24 ≥ 9, 24+ ≥ 7</td><td>All ≥ 13 µV<br>19–49: ≥ 19, ≥ 13<br>50–79: ≥ 15, ≥ 8</td></tr>
-          <tr><td>Ulnar, digit 5 (14 cm)</td><td>≤ 3.1 / 4.0 ms</td><td>All ≥ 10 µV<br>19–49: BMI under 24 ≥ 14, 24+ ≥ 11<br>50–79: BMI under 24 ≥ 10, 24+ ≥ 5</td><td>All ≥ 9 µV<br>19–49: ≥ 13, ≥ 8<br>50–79: ≥ 13, ≥ 4</td></tr>
-          <tr><td>Superficial radial (10 cm)</td><td>≤ 2.2 / 2.8 ms</td><td>≥ 7 µV</td><td>≥ 11 µV</td></tr>
-          <tr><td>Sural (14 cm)</td><td>≤ 3.6 / 4.5 ms</td><td>≥ 4 µV</td><td>≥ 4 µV</td></tr>
-          <tr><td>Medial antebrachial cutaneous (10 cm)</td><td>Peak ≤ 2.6 ms</td><td>≥ 4 µV</td><td>≥ 3 µV</td></tr>
-          <tr><td>Lateral antebrachial cutaneous (10 cm)</td><td>Peak ≤ 2.5 ms</td><td>≥ 5 µV</td><td>≥ 6 µV</td></tr>
-        </tbody></table></div>
-        <p class="small">Median minus ulnar latency at the wrist: sensory ≤ 0.5 ms onset, ≤ 0.4 ms peak; motor ≤ 1.5 ms (1.4 at 19–49, 1.7 at 50–79).</p>
-      </div>
+        <p class="small">* As printed in the AANEM chart and paper.</p></div>
     </div>
-    <h3>Not in the AANEM chart (Preston &amp; Shapiro values)</h3>
-    <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>Normal limit</th></tr></thead><tbody>
-      <tr><td>Radial motor (EIP)</td><td>Distal latency ≤ 2.9 ms, amplitude ≥ 2.0 mV, velocity ≥ 49 m/s</td></tr>
-      <tr><td>Superficial peroneal sensory (14 cm)</td><td>Peak latency ≤ 4.4 ms, amplitude ≥ 6 µV, velocity ≥ 40 m/s</td></tr>
-      <tr><td>Sensory velocities</td><td>Median, ulnar and radial ≥ 50 m/s; sural ≥ 40 m/s</td></tr>
-      <tr><td>Minimum F-wave latency</td><td>Median ≤ 31 ms, ulnar ≤ 32 ms, peroneal and tibial ≤ 56 ms</td></tr>
-    </tbody></table></div>
+
+    <h3>Sensory conduction (antidromic)</h3>
+    <div class="rgrid">
+      <div><h4>Median <span>· digit 2, wrist 14 cm</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Age</th><th rowspan="2">BMI</th><th colspan="2">Latency (ms, max)</th><th colspan="2">Amplitude (µV, min)</th></tr>
+          <tr><th>Onset</th><th>Peak</th><th>Onset–peak</th><th>Peak–peak</th></tr></thead><tbody>
+          <tr data-a="19-49" data-b="0-24"><td rowspan="2">19–49</td><td>Under 24</td><td>3.3</td><td>4.0</td><td>17</td><td>19</td></tr>
+          <tr data-a="19-49" data-b="24-999" class="c"><td>24 and over</td><td>3.3</td><td>4.0</td><td>11</td><td>13</td></tr>
+          <tr data-a="50-79" data-b="0-24"><td rowspan="2">50–79</td><td>Under 24</td><td>3.3</td><td>4.0</td><td>9</td><td>15</td></tr>
+          <tr data-a="50-79" data-b="24-999" class="c"><td>24 and over</td><td>3.3</td><td>4.0</td><td>7</td><td>8</td></tr>
+          <tr class="all"><td>All ages</td><td>All</td><td>3.3</td><td>4.0</td><td>11</td><td>13</td></tr>
+          <tr class="all"><td>Palm, 7 cm</td><td>All</td><td>1.6</td><td>2.3</td><td>6</td><td>8</td></tr>
+        </tbody></table></div></div>
+
+      <div><h4>Ulnar <span>· digit 5, wrist 14 cm</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Age</th><th rowspan="2">BMI</th><th colspan="2">Latency (ms, max)</th><th colspan="2">Amplitude (µV, min)</th></tr>
+          <tr><th>Onset</th><th>Peak</th><th>Onset–peak</th><th>Peak–peak</th></tr></thead><tbody>
+          <tr data-a="19-49" data-b="0-24"><td rowspan="2">19–49</td><td>Under 24</td><td>3.1</td><td>4.0</td><td>14</td><td>13</td></tr>
+          <tr data-a="19-49" data-b="24-999" class="c"><td>24 and over</td><td>3.1</td><td>4.0</td><td>11</td><td>8</td></tr>
+          <tr data-a="50-79" data-b="0-24"><td rowspan="2">50–79</td><td>Under 24</td><td>3.1</td><td>4.0</td><td>10</td><td>13</td></tr>
+          <tr data-a="50-79" data-b="24-999" class="c"><td>24 and over</td><td>3.1</td><td>4.0</td><td>5</td><td>4</td></tr>
+          <tr class="all"><td>All ages</td><td>All</td><td>3.1</td><td>4.0</td><td>10</td><td>9</td></tr>
+        </tbody></table></div></div>
+
+      <div><h4>Other sensory nerves <span>· all ages</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th rowspan="2">Nerve</th><th rowspan="2">Distance (cm)</th><th colspan="2">Latency (ms, max)</th><th colspan="2">Amplitude (µV, min)</th></tr>
+          <tr><th>Onset</th><th>Peak</th><th>Onset–peak</th><th>Peak–peak</th></tr></thead><tbody>
+          <tr><td>Superficial radial</td><td>10</td><td>2.2</td><td>2.8</td><td>7</td><td>11</td></tr>
+          <tr><td>Sural</td><td>14</td><td>3.6</td><td>4.5</td><td>4</td><td>4</td></tr>
+          <tr><td>Medial antebrachial cutaneous</td><td>10</td><td>—</td><td>2.6</td><td>4</td><td>3</td></tr>
+          <tr><td>Lateral antebrachial cutaneous</td><td>10</td><td>—</td><td>2.5</td><td>5</td><td>6</td></tr>
+        </tbody></table></div></div>
+    </div>
+
+    <h3>Comparisons between sites and nerves</h3>
+    <div class="rgrid">
+      <div><h4>Acceptable drop along a nerve <span>· all ages</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th>Nerve</th><th>Segment</th><th>Amplitude drop (max)</th><th>Slowing (max)</th></tr></thead><tbody>
+          <tr><td>Ulnar motor</td><td>Across elbow</td><td>—</td><td>15 m/s or 23%</td></tr>
+          <tr><td>Peroneal motor</td><td>Ankle to below fibular head</td><td>32%</td><td>—</td></tr>
+          <tr><td>Peroneal motor</td><td>Across fibular head</td><td>25%</td><td>6 m/s or 12%</td></tr>
+          <tr><td>Tibial motor</td><td>Ankle to knee</td><td>71% or 10.3 mV</td><td>—</td></tr>
+        </tbody></table></div></div>
+
+      <div><h4>Median minus ulnar latency <span>· at the wrist</span></h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th>Study</th><th>Measure or age</th><th>Difference (ms, max)</th></tr></thead><tbody>
+          <tr><td rowspan="2">Sensory, 14 cm</td><td>Onset</td><td>0.5</td></tr>
+          <tr class="c"><td>Peak</td><td>0.4</td></tr>
+          <tr data-a="19-49"><td rowspan="2">Motor, 8 cm</td><td>19–49</td><td>1.4</td></tr>
+          <tr data-a="50-79" class="c"><td>50–79</td><td>1.7</td></tr>
+          <tr class="all"><td>Motor, 8 cm</td><td>All ages</td><td>1.5</td></tr>
+        </tbody></table></div></div>
+    </div>
+
+    <h3>Not in the AANEM chart <span class="h3n">· Preston &amp; Shapiro values, all ages</span></h3>
+    <div class="rgrid">
+      <div><h4>Other studies</h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th>Study</th><th>Latency (ms, max)</th><th>Amplitude (min)</th><th>Velocity (m/s, min)</th></tr></thead><tbody>
+          <tr><td>Radial motor, EIP</td><td>2.9 distal</td><td>2.0 mV</td><td>49</td></tr>
+          <tr><td>Superficial peroneal sensory, 14 cm</td><td>4.4 peak</td><td>6 µV</td><td>40</td></tr>
+        </tbody></table></div></div>
+      <div><h4>Sensory velocity and F-waves</h4>
+        <div class="scroll"><table class="rf"><thead>
+          <tr><th>Nerve</th><th>Sensory velocity (m/s, min)</th><th>Minimum F-wave latency (ms, max)</th></tr></thead><tbody>
+          <tr><td>Median</td><td>50</td><td>31</td></tr>
+          <tr><td>Ulnar</td><td>50</td><td>32</td></tr>
+          <tr><td>Radial</td><td>50</td><td>—</td></tr>
+          <tr><td>Sural</td><td>40</td><td>—</td></tr>
+          <tr><td>Peroneal</td><td>—</td><td>56</td></tr>
+          <tr><td>Tibial</td><td>—</td><td>56</td></tr>
+        </tbody></table></div></div>
+    </div>
     <h3>Needle EMG in a normal muscle</h3>
     <div class="big">
       <div><b>&lt; 300 ms</b><span>Insertional activity after each needle movement</span></div>
@@ -440,7 +543,11 @@ function pickStudy(id){S.sid=id;const s=SI[id];S.view=s.v;syncView();drawBody();
 /* ---------- controls & info ---------- */
 const ctl=$('#ctl'),info=$('#info');
 const PRE=[['Woman, 28',{age:28,sex:'F',ft:5,in:5,lb:130}],['Man, 45',{age:45,sex:'M',ft:5,in:10,lb:185}],['Woman, 70',{age:70,sex:'F',ft:5,in:3,lb:160}],['Tall man, 72',{age:72,sex:'M',ft:6,in:2,lb:200}]];
-function patChanged(){try{localStorage.setItem('emgsim-patient',JSON.stringify(P))}catch(e){}rerun();renderInfo();dirty=true;const pb=$('#pb');if(pb)pb.textContent=`BMI ${f1(bmi())}`;snap()}
+function markRef(){const a=Math.min(79,Math.max(19,P.age)),b=bmi(),h=hIn(),keys=[P.sex,h<67?'p0':'p1',h<63?'t0':h<67?'t1':'t2'];
+  document.querySelectorAll('#normals tr[data-a]').forEach(r=>{const[l,u]=r.dataset.a.split('-').map(Number);let ok=a>=l&&a<=u;if(r.dataset.b){const[l2,u2]=r.dataset.b.split('-').map(Number);ok=ok&&b>=l2&&b<u2}r.classList.toggle('cur',ok);
+    r.querySelectorAll('td[data-c]').forEach(c=>{const m=keys.includes(c.dataset.c);c.classList.toggle('hit',ok&&m);c.classList.toggle('dim',ok&&!m)})});
+  const rc=$('#refcur');if(rc)rc.textContent=`Shaded rows match the current patient, a ${pdesc()}. Change the patient in nerve conduction mode.`}
+function patChanged(){markRef();try{localStorage.setItem('emgsim-patient',JSON.stringify(P))}catch(e){}rerun();renderInfo();dirty=true;const pb=$('#pb');if(pb)pb.textContent=`BMI ${f1(bmi())}`;snap()}
 ctl.addEventListener('input',e=>{const t=e.target,v=Math.round(+t.value);if(!t.id||!/^p[afiw]$/.test(t.id)||!isFinite(v)||t.value==='')return;
   const lim={pa:[18,95,'age'],pf:[4,7,'ft'],pi:[0,11,'in'],pw:[70,500,'lb']}[t.id];if(v<lim[0]||v>lim[1])return;P[lim[2]]=v;patChanged()});
 function renderCtl(){
@@ -597,7 +704,7 @@ const start=d=>{
   if(S.mode==='emg'&&!MI[S.mid].sh[S.view])S.view=MI[S.mid].sh.f?'f':'b';
   ncs.tr.medm.add(0);ncs.tr.medm.add(1);
   syncView();setMode(S.mode);emg.st='mild';if(S.mode==='emg')setAct('mild');
-  requestAnimationFrame(loop);
+  markRef();requestAnimationFrame(loop);
 };
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,view:S.view,mid:S.mid,side:S.side,sid:S.sid}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
