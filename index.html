@@ -99,6 +99,9 @@ td.bad{color:var(--acc2);font-weight:700}
 .norm span{background:var(--chip);border-radius:8px;padding:4px 10px;font-size:14px}
 .ok{color:var(--mut);font-size:14px;margin-top:8px}
 .ref{background:var(--card)}
+#normals{position:relative}
+#normals::after{content:'';position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='560'%20height='300'%3E%3Ctext%20x='280'%20y='150'%20text-anchor='middle'%20transform='rotate%28-24%20280%20150%29'%20font-family='Geist,Arial,sans-serif'%20font-size='22'%20font-weight='600'%20fill='%238a8f96'%20fill-opacity='.22'%3ENormal%20values%20are%20currently%20being%20checked%20for%20accuracy%3C/text%3E%3C/svg%3E") repeat;background-position:center top}
+
 .ref h2{margin-bottom:6px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:24px 36px;align-items:start}
 h4{font-size:17px;margin:0 0 8px}h4 span,.h3n{font-weight:400;color:var(--mut);font-size:15px}
